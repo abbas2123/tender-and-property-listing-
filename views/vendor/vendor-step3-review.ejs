@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Verification - Step 3 - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <!-- Header -->
+    <%- include('../loged-user/loged-header') %>
+
+<style>
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+        margin: 0 1rem;
+    }
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    .step.active .step-number {
+        background-color: #007bff;
+        color: white;
+    }
+    .step.completed .step-number {
+        background-color: #28a745;
+        color: white;
+    }
+    .step.pending .step-number {
+        background-color: #6c757d;
+        color: white;
+    }
+    .step-line {
+        width: 50px;
+        height: 2px;
+        background-color: #dee2e6;
+        margin: 0 1rem;
+    }
+    .step-line.completed {
+        background-color: #28a745;
+    }
+    .review-section {
+        background-color: #2a2a2a;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .review-section h5 {
+        color: #007bff;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+    }
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #444;
+    }
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #ccc;
+    }
+    .info-value {
+        color: #fff;
+    }
+    .document-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem;
+        background-color: #333;
+        border-radius: 5px;
+        margin-bottom: 0.5rem;
+    }
+    .document-item:last-child {
+        margin-bottom: 0;
+    }
+    .document-info {
+        display: flex;
+        align-items: center;
+    }
+    .document-icon {
+        font-size: 20px;
+        margin-right: 10px;
+        color: #28a745;
+    }
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-uploaded {
+        background-color: #28a745;
+        color: white;
+    }
+    .status-pending {
+        background-color: #ffc107;
+        color: #000;
+    }
+    .verification-checklist {
+        background-color: #1e3a5f;
+        border: 1px solid #007bff;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    .checklist-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+    .checklist-item:last-child {
+        margin-bottom: 0;
+    }
+    .checklist-icon {
+        margin-right: 10px;
+        font-size: 18px;
+    }
+    .checklist-icon.checked {
+        color: #28a745;
+    }
+    .checklist-icon.pending {
+        color: #ffc107;
+    }
+</style>
+
+<div class="container-fluid py-5" style="background-color: #1a1a1a; min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-sm-12">
+            <div class="card bg-dark text-white shadow-lg border-0 rounded-lg p-4">
+                <div class="card-body">
+                    <h2 class="text-center text-white mb-4">Vendor Verification</h2>
+                    
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step completed">
+                            <div class="step-number">1</div>
+                            <span>Basic Information</span>
+                        </div>
+                        <div class="step-line completed"></div>
+                        <div class="step completed">
+                            <div class="step-number">2</div>
+                            <span>Document Upload</span>
+                        </div>
+                        <div class="step-line completed"></div>
+                        <div class="step active">
+                            <div class="step-number">3</div>
+                            <span>Review & Submit</span>
+                        </div>
+                    </div>
+
+                    <p class="text-muted text-center mb-4">Please review all your information before submitting for verification.</p>
+
+                    <!-- Verification Checklist -->
+                    <div class="verification-checklist">
+                        <h5 class="text-primary mb-3"><i class="fas fa-clipboard-check me-2"></i>Verification Checklist</h5>
+                        <div class="checklist-item">
+                            <i class="fas fa-check-circle checklist-icon checked"></i>
+                            <span class="text-white">Basic information completed</span>
+                        </div>
+                        <div class="checklist-item">
+                            <i class="fas fa-check-circle checklist-icon checked"></i>
+                            <span class="text-white">Required documents uploaded</span>
+                        </div>
+                        <div class="checklist-item">
+                            <i class="fas fa-clock checklist-icon pending"></i>
+                            <span class="text-white">Verification under review</span>
+                        </div>
+                        <div class="checklist-item">
+                            <i class="fas fa-clock checklist-icon pending"></i>
+                            <span class="text-white">Approval pending</span>
+                        </div>
+                    </div>
+
+                    <!-- Personal Information Review -->
+                    <div class="review-section">
+                        <h5><i class="fas fa-user me-2"></i>Personal Information</h5>
+                        <div class="info-item">
+                            <span class="info-label">Full Name:</span>
+                            <span class="info-value">John Doe</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">john.doe@example.com</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Phone:</span>
+                            <span class="info-value">+91 9876543210</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Date of Birth:</span>
+                            <span class="info-value">15/03/1985</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Gender:</span>
+                            <span class="info-value">Male</span>
+                        </div>
+                    </div>
+
+                    <!-- Business Information Review -->
+                    <div class="review-section">
+                        <h5><i class="fas fa-building me-2"></i>Business Information</h5>
+                        <div class="info-item">
+                            <span class="info-label">Business Name:</span>
+                            <span class="info-value">Doe Enterprises Pvt Ltd</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Business Type:</span>
+                            <span class="info-value">Private Limited</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PAN Number:</span>
+                            <span class="info-value">ABCDE1234F</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">GST Number:</span>
+                            <span class="info-value">22ABCDE1234F1Z5</span>
+                        </div>
+                    </div>
+
+                    <!-- Address Information Review -->
+                    <div class="review-section">
+                        <h5><i class="fas fa-map-marker-alt me-2"></i>Address Information</h5>
+                        <div class="info-item">
+                            <span class="info-label">Address:</span>
+                            <span class="info-value">123 Business Street, Tech Park</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">City:</span>
+                            <span class="info-value">Kochi</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">State:</span>
+                            <span class="info-value">Kerala</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">PIN Code:</span>
+                            <span class="info-value">682001</span>
+                        </div>
+                    </div>
+
+                    <!-- Uploaded Documents Review -->
+                    <div class="review-section">
+                        <h5><i class="fas fa-file-upload me-2"></i>Uploaded Documents</h5>
+                        
+                        <div class="document-item">
+                            <div class="document-info">
+                                <i class="fas fa-id-card document-icon"></i>
+                                <span class="text-white">PAN Card</span>
+                            </div>
+                            <span class="status-badge status-uploaded">Uploaded</span>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="document-info">
+                                <i class="fas fa-address-card document-icon"></i>
+                                <span class="text-white">Aadhaar Card</span>
+                            </div>
+                            <span class="status-badge status-uploaded">Uploaded</span>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="document-info">
+                                <i class="fas fa-certificate document-icon"></i>
+                                <span class="text-white">Business License</span>
+                            </div>
+                            <span class="status-badge status-uploaded">Uploaded</span>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="document-info">
+                                <i class="fas fa-file-invoice document-icon"></i>
+                                <span class="text-white">GST Certificate</span>
+                            </div>
+                            <span class="status-badge status-uploaded">Uploaded</span>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="document-info">
+                                <i class="fas fa-file-alt document-icon"></i>
+                                <span class="text-white">Bank Statement</span>
+                            </div>
+                            <span class="status-badge status-uploaded">Uploaded</span>
+                        </div>
+                        
+                        <div class="document-item">
+                            <div class="document-info">
+                                <i class="fas fa-money-check document-icon"></i>
+                                <span class="text-white">Cancelled Cheque</span>
+                            </div>
+                            <span class="status-badge status-uploaded">Uploaded</span>
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="review-section">
+                        <h5><i class="fas fa-shield-alt me-2"></i>Terms and Conditions</h5>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="finalTermsCheck" required>
+                            <label class="form-check-label text-white" for="finalTermsCheck">
+                                I confirm that all information provided is accurate and complete. I understand that false information may result in rejection of my vendor application. *
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="dataConsentCheck" required>
+                            <label class="form-check-label text-white" for="dataConsentCheck">
+                                I consent to the processing of my personal data for verification purposes. *
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="communicationConsentCheck">
+                            <label class="form-check-label text-white" for="communicationConsentCheck">
+                                I agree to receive updates about my verification status via email and SMS.
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-secondary btn-lg px-4" onclick="window.location.href='/vendor/step2-documents'">
+                            <i class="fas fa-arrow-left me-2"></i>Previous Step
+                        </button>
+                        <button type="button" class="btn btn-success btn-lg px-5" id="submitVerificationBtn">
+                            <i class="fas fa-paper-plane me-2"></i>Submit for Verification
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const submitBtn = document.getElementById('submitVerificationBtn');
+        const finalTermsCheck = document.getElementById('finalTermsCheck');
+        const dataConsentCheck = document.getElementById('dataConsentCheck');
+        
+        submitBtn.addEventListener('click', async function() {
+            // Check if required checkboxes are checked
+            if (!finalTermsCheck.checked || !dataConsentCheck.checked) {
+                Swal.fire({
+                    title: 'Required Fields',
+                    text: 'Please accept all required terms and conditions.',
+                    icon: 'warning',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+            
+            // Show confirmation dialog
+            const result = await Swal.fire({
+                title: 'Submit for Verification?',
+                text: 'Are you sure you want to submit your vendor verification application? This action cannot be undone.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, Submit!',
+                cancelButtonText: 'Cancel'
+            });
+            
+            if (!result.isConfirmed) {
+                return;
+            }
+            
+            // Show processing
+            Swal.fire({
+                title: 'Submitting Application...',
+                text: 'Please wait while we process your verification application.',
+                icon: 'info',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            try {
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                // Show success
+                Swal.fire({
+                    title: 'Application Submitted!',
+                    text: 'Your vendor verification application has been submitted successfully. You will receive an email confirmation shortly.',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then(() => {
+                    // Redirect to dashboard or success page
+                    window.location.href = '/dashboard';
+                });
+                
+            } catch (error) {
+                Swal.fire({
+                    title: 'Submission Failed',
+                    text: 'There was an error submitting your application. Please try again.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    });
+</script>
+
+    <!-- Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexaBid Support Chatbot</title>
+    <style>
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .chatbot-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chatbot-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        .chatbot-input {
+            padding: 15px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chatbot-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .chatbot-input button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
+        
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .quick-action {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .quick-action:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-size: 12px;
+            font-style: italic;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 2px;
+        }
+        
+        .typing-dot {
+            width: 4px;
+            height: 4px;
+            background: #666;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .chatbot-container {
+                width: 100%;
+                height: 100%;
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Chatbot Toggle Button -->
+    <button class="chatbot-toggle" id="chatbotToggle">
+        <i class="fas fa-comments"></i>
+    </button>
+    
+    <!-- Chatbot Container -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <i class="fas fa-robot"></i> NexaBid Support
+            </div>
+            <button class="chatbot-close" id="chatbotClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    👋 Hello! I'm your NexaBid support assistant. How can I help you today?
+                </div>
+            </div>
+        </div>
+        
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your message...">
+            <button id="chatbotSend">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script>
+        class NexaBidChatbot {
+            constructor() {
+                this.container = document.getElementById('chatbotContainer');
+                this.toggle = document.getElementById('chatbotToggle');
+                this.close = document.getElementById('chatbotClose');
+                this.messages = document.getElementById('chatbotMessages');
+                this.input = document.getElementById('chatbotInput');
+                this.send = document.getElementById('chatbotSend');
+                
+                this.isOpen = false;
+                this.isTyping = false;
+                
+                this.init();
+            }
+            
+            init() {
+                this.toggle.addEventListener('click', () => this.toggleChatbot());
+                this.close.addEventListener('click', () => this.closeChatbot());
+                this.send.addEventListener('click', () => this.sendMessage());
+                this.input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendMessage();
+                });
+                
+                // Add welcome message with quick actions
+                this.addQuickActions();
+            }
+            
+            toggleChatbot() {
+                this.isOpen = !this.isOpen;
+                this.container.style.display = this.isOpen ? 'flex' : 'none';
+                
+                if (this.isOpen) {
+                    this.input.focus();
+                }
+            }
+            
+            closeChatbot() {
+                this.isOpen = false;
+                this.container.style.display = 'none';
+            }
+            
+            addQuickActions() {
+                const quickActions = [
+                    'How to register?',
+                    'How to login?',
+                    'How to bid?',
+                    'How to list property?',
+                    'Contact support',
+                    'View FAQ'
+                ];
+                
+                const quickActionsHTML = `
+                    <div class="quick-actions">
+                        ${quickActions.map(action => 
+                            `<div class="quick-action" onclick="chatbot.sendQuickMessage('${action}')">${action}</div>`
+                        ).join('')}
+                    </div>
+                `;
+                
+                this.messages.innerHTML += quickActionsHTML;
+            }
+            
+            sendQuickMessage(message) {
+                this.input.value = message;
+                this.sendMessage();
+            }
+            
+            async sendMessage() {
+                const message = this.input.value.trim();
+                if (!message) return;
+                
+                // Add user message
+                this.addMessage(message, 'user');
+                this.input.value = '';
+                
+                // Show typing indicator
+                this.showTyping();
+                
+                // Get bot response
+                const response = await this.getBotResponse(message);
+                
+                // Hide typing indicator
+                this.hideTyping();
+                
+                // Add bot response
+                setTimeout(() => {
+                    this.addMessage(response, 'bot');
+                }, 1000);
+            }
+            
+            addMessage(content, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                messageDiv.innerHTML = `
+                    <div class="message-content">${content}</div>
+                `;
+                
+                this.messages.appendChild(messageDiv);
+                this.messages.scrollTop = this.messages.scrollHeight;
+            }
+            
+            showTyping() {
+                this.isTyping = true;
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'typing-indicator';
+                typingDiv.id = 'typingIndicator';
+                typingDiv.innerHTML = `
+                    <span>Bot is typing</span>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                `;
+                
+                this.messages.appendChild(typingDiv);
+                this.messages.scrollTop = this.messages.scrollHeight;
+            }
+            
+            hideTyping() {
+                this.isTyping = false;
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+            
+            async getBotResponse(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // FAQ Responses
+                if (lowerMessage.includes('register') || lowerMessage.includes('sign up')) {
+                    return `To register on NexaBid:
+1. Click the "Sign Up" button
+2. Fill in your details (name, email, password)
+3. Verify your email with the OTP sent
+4. Complete your profile
+5. Start exploring properties and tenders!`;
+                }
+                
+                if (lowerMessage.includes('login') || lowerMessage.includes('sign in')) {
+                    return `To login to NexaBid:
+1. Click the "Sign In" button
+2. Enter your email and password
+3. Verify with OTP if required
+4. Access your dashboard
+5. Start bidding and listing!`;
+                }
+                
+                if (lowerMessage.includes('bid') || lowerMessage.includes('bidding')) {
+                    return `To bid on properties:
+1. Browse available properties
+2. Click on a property you're interested in
+3. Click "Place Bid" button
+4. Enter your bid amount
+5. Confirm your bid
+6. Monitor the auction until it closes`;
+                }
+                
+                if (lowerMessage.includes('list') || lowerMessage.includes('property')) {
+                    return `To list a property:
+1. Complete vendor verification
+2. Go to your dashboard
+3. Click "List Property"
+4. Fill in property details
+5. Upload photos and documents
+6. Submit for approval
+7. Once approved, your property will be live!`;
+                }
+                
+                if (lowerMessage.includes('contact') || lowerMessage.includes('support')) {
+                    return `For direct support:
+📧 Email: support@nexabid.com
+📞 Phone: +91-9876543210
+🕒 Hours: 9 AM - 6 PM (Mon-Fri)
+💬 Live Chat: Available 24/7
+📍 Office: Mumbai, India`;
+                }
+                
+                if (lowerMessage.includes('faq') || lowerMessage.includes('help')) {
+                    return `Here are common questions:
+• How to register and login
+• How to bid on properties
+• How to list properties
+• Payment methods
+• Verification process
+• Account security
+• Contact support
+Type any of these topics for detailed help!`;
+                }
+                
+                // Default response
+                return `I understand you're asking about "${message}". Let me help you with that! 
+
+You can ask me about:
+• Registration and login process
+• How to bid on properties
+• How to list your property
+• Payment and verification
+• Account settings
+• Contact support
+
+What specific help do you need?`;
+            }
+        }
+        
+        // Initialize chatbot when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            window.chatbot = new NexaBidChatbot();
+        });
+    </script>
+</body>
+</html>

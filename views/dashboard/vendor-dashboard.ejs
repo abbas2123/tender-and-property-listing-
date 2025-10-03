@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/dashboard.css">
+    
+    <style>
+        .vendor-dashboard {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        
+        .vendor-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .vendor-stats-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .vendor-stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .vendor-property-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .vendor-property-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .vendor-tender-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .vendor-tender-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .vendor-quick-actions {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+        }
+        
+        .vendor-action-btn {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .vendor-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .vendor-status-badge {
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .vendor-verification-status {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body class="vendor-dashboard">
+    <!-- Navigation Header -->
+    <nav class="navbar navbar-expand-lg vendor-header">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white fw-bold" href="/dashboard">
+                <i class="fas fa-gem me-2"></i>NexaBid
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell me-1"></i>
+                        <span class="badge bg-danger">3</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#">New tender notification</a></li>
+                        <li><a class="dropdown-item" href="#">Property bid update</a></li>
+                        <li><a class="dropdown-item" href="#">Verification approved</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=32&h=32&q=80" 
+                             alt="Profile" class="rounded-circle me-2" width="32" height="32">
+                        Vendor
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard/account"><i class="fas fa-user me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="/dashboard/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="vendorLogoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Left Column - Main Content -->
+            <div class="col-lg-8">
+                <!-- Welcome Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="text-white mb-2">Welcome back, <span class="text-primary">Vendor</span>!</h1>
+                        <p class="text-white-50">Manage your properties, bids, and vendor activities from your dashboard.</p>
+                    </div>
+                </div>
+
+                <!-- Vendor Statistics -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="vendor-stats-card p-3 text-center">
+                            <i class="fas fa-home text-primary mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="text-white mb-1"><%= vendorStats.propertiesListed || 0 %></h4>
+                            <p class="text-white-50 mb-0">Properties Listed</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="vendor-stats-card p-3 text-center">
+                            <i class="fas fa-gavel text-success mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="text-white mb-1"><%= vendorStats.activeBids || 0 %></h4>
+                            <p class="text-white-50 mb-0">Active Bids</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="vendor-stats-card p-3 text-center">
+                            <i class="fas fa-file-contract text-warning mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="text-white mb-1"><%= vendorStats.tenderBids || 0 %></h4>
+                            <p class="text-white-50 mb-0">Tender Bids</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="vendor-stats-card p-3 text-center">
+                            <i class="fas fa-rupee-sign text-info mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="text-white mb-1">₹<%= (vendorStats.totalRevenue / 100000).toFixed(1) || 0 %>L</h4>
+                            <p class="text-white-50 mb-0">Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vendor Verification Status -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="vendor-verification-status">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h5 class="text-white mb-1">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Vendor Verification Complete
+                                    </h5>
+                                    <p class="text-white-50 mb-0">Your vendor account is fully verified and active.</p>
+                                </div>
+                                <div class="vendor-status-badge">
+                                    <i class="fas fa-shield-alt me-1"></i>
+                                    Verified Vendor
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Your Properties -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h3 class="text-white mb-3">Your Properties</h3>
+                        <% if (vendorProperties && vendorProperties.length > 0) { %>
+                            <div class="row">
+                                <% vendorProperties.forEach(property => { %>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="vendor-property-card p-3">
+                                            <img src="<%= property.media && property.media.length > 0 ? property.media[0] : 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80' %>" 
+                                                 alt="<%= property.title %>" class="img-fluid rounded mb-3">
+                                            <h6 class="text-white mb-2"><%= property.title %></h6>
+                                            <p class="text-white-50 small mb-2"><%= property.bedrooms %> BHK | <%= property.area %> sqft</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-success fw-bold">₹<%= (property.basePrice / 100000).toFixed(1) %>L</span>
+                                                <span class="badge bg-<%= property.status === 'listed' ? 'success' : 'warning' %>"><%= property.status.charAt(0).toUpperCase() + property.status.slice(1) %></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="fas fa-home text-white-50 mb-3" style="font-size: 3rem;"></i>
+                                <h5 class="text-white-50">No Properties Listed</h5>
+                                <p class="text-white-50">Start by listing your first property!</p>
+                                <button class="btn vendor-action-btn" onclick="handleListProperty()">
+                                    <i class="fas fa-plus me-2"></i>List Your First Property
+                                </button>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Your Tender Bids -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h3 class="text-white mb-3">Your Tender Bids</h3>
+                        <% if (vendorTenderBids && vendorTenderBids.length > 0) { %>
+                            <div class="row">
+                                <% vendorTenderBids.forEach(bid => { %>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="vendor-tender-card p-3">
+                                            <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" 
+                                                 alt="<%= bid.tenderId.title %>" class="img-fluid rounded mb-3">
+                                            <h6 class="text-white mb-2"><%= bid.tenderId.title %></h6>
+                                            <p class="text-white-50 small mb-2"><%= bid.tenderId.dept %> | Deadline: <%= new Date(bid.tenderId.bidEndAt).toLocaleDateString() %></p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-info fw-bold">₹<%= (bid.tenderId.emdAmount / 100000).toFixed(1) %>L</span>
+                                                <span class="badge bg-info">Bid Submitted</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <% }); %>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="fas fa-file-contract text-white-50 mb-3" style="font-size: 3rem;"></i>
+                                <h5 class="text-white-50">No Tender Bids</h5>
+                                <p class="text-white-50">Start bidding on tenders to grow your business!</p>
+                                <button class="btn vendor-action-btn" onclick="handleExploreTenders()">
+                                    <i class="fas fa-search me-2"></i>Explore Tenders
+                                </button>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Quick Actions -->
+            <div class="col-lg-4">
+                <div class="vendor-quick-actions p-4">
+                    <h4 class="text-white mb-4">Quick Actions</h4>
+                    
+                    <div class="d-grid gap-3">
+                        <button class="btn vendor-action-btn btn-lg" onclick="handleListProperty()">
+                            <i class="fas fa-plus me-2"></i>
+                            List New Property
+                        </button>
+                        
+                        <button class="btn vendor-action-btn btn-lg" onclick="handleExploreTenders()">
+                            <i class="fas fa-search me-2"></i>
+                            Explore Tenders
+                        </button>
+                        
+                        <button class="btn vendor-action-btn btn-lg" onclick="handleCreateTender()">
+                            <i class="fas fa-file-contract me-2"></i>
+                            Create Tender
+                        </button>
+                        
+                        <button class="btn vendor-action-btn btn-lg" onclick="handleViewBids()">
+                            <i class="fas fa-gavel me-2"></i>
+                            View My Bids
+                        </button>
+                        
+                        <button class="btn vendor-action-btn btn-lg" onclick="handleAnalytics()">
+                            <i class="fas fa-chart-line me-2"></i>
+                            View Analytics
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="mt-4">
+                    <h5 class="text-white mb-3">Recent Activity</h5>
+                    <div class="list-group">
+                        <% if (recentActivity && recentActivity.length > 0) { %>
+                            <% recentActivity.forEach(activity => { %>
+                                <div class="list-group-item bg-dark border-secondary text-white">
+                                    <div class="d-flex align-items-center">
+                                        <i class="<%= activity.icon %> <%= activity.color %> me-3"></i>
+                                        <div>
+                                            <h6 class="mb-1"><%= activity.title %></h6>
+                                            <small class="text-white-50"><%= activity.description %></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <div class="text-center py-3">
+                                <i class="fas fa-history text-white-50 mb-2" style="font-size: 2rem;"></i>
+                                <p class="text-white-50 mb-0">No recent activity</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Universal Logout Script -->
+    <script src="/js/logout.js"></script>
+    
+    <script>
+        // Vendor Dashboard JavaScript
+        function handleListProperty() {
+            window.location.href = '/vendor/properties/create';
+        }
+
+        function handleExploreTenders() {
+            window.location.href = '/tenders';
+        }
+
+        function handleCreateTender() {
+            window.location.href = '/vendor/tenders/create';
+        }
+
+        function handleViewBids() {
+            window.location.href = '/vendor/bids';
+        }
+
+        function handleAnalytics() {
+            window.location.href = '/vendor/analytics';
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+        });
+    </script>
+</body>
+</html>

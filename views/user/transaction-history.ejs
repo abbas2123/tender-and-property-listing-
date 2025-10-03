@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, private">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Last-Modified" content="<%= new Date().toUTCString() %>">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="version" content="<%= Date.now() %>">
+    <title>Transaction History - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css?v=<%= Date.now() %>">
+    <link rel="stylesheet" href="/css/dashboard.css?v=<%= Date.now() %>">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .dashboard-content {
+            background-color: #1a1a1a;
+            min-height: calc(100vh - 76px);
+            padding: 40px 0;
+        }
+        
+        .welcome-section {
+            margin-bottom: 2rem;
+        }
+        
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+        
+        .page-search-container {
+            background-color: #2d2d2d;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .search-input {
+            background-color: #404040;
+            border: 1px solid #555555;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+        
+        .search-input:focus {
+            background-color: #404040;
+            border-color: #007bff;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        .search-input::placeholder {
+            color: #6c757d;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #404040;
+            margin-bottom: 30px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #ffffff;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 15px 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: #007bff;
+            border-color: transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #007bff;
+            background: transparent;
+            border-color: transparent;
+            border-bottom-color: #007bff;
+        }
+        
+        .table-container {
+            background-color: #2d2d2d;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .table-dark {
+            --bs-table-bg: #2d2d2d;
+            --bs-table-striped-bg: #404040;
+            --bs-table-hover-bg: #4a4a4a;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #404040;
+        }
+        
+        .empty-state h4 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        
+        .badge {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        .amount-positive {
+            color: #28a745;
+        }
+        
+        .amount-negative {
+            color: #dc3545;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .transaction-description {
+            max-width: 300px;
+            word-wrap: break-word;
+        }
+        
+        /* Quick Actions Sidebar */
+        .quick-actions-sidebar {
+            background-color: #2d2d2d;
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid #444;
+            height: fit-content;
+            margin-top: 0;
+        }
+        
+        .quick-actions-sidebar .btn {
+            text-align: left;
+            justify-content: flex-start;
+        }
+        
+        .quick-actions-sidebar .btn i {
+            width: 20px;
+            text-align: center;
+            margin-right: 0.5rem;
+        }
+        
+        .sidebar-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+        }
+        
+        .quick-actions-sidebar .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .quick-actions-sidebar .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        
+        .quick-actions-sidebar .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+        
+        .quick-actions-sidebar .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        
+        .quick-actions-sidebar .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+        
+        @media (max-width: 992px) {
+            .welcome-title {
+                font-size: 2rem;
+            }
+            
+            .quick-actions-sidebar {
+                margin-top: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .welcome-title {
+                font-size: 1.75rem;
+            }
+            
+            .section-title {
+                font-size: 1.25rem;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .transaction-description {
+                max-width: 200px;
+            }
+            
+            .quick-actions-sidebar {
+                padding: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <!-- Include Logged User Header -->
+    <%- include('../loged-user/loged-header') %>
+
+    <!-- Main Content -->
+    <div class="container-fluid dashboard-content">
+        <div class="row">
+            <!-- Main Content Area -->
+            <main class="col-lg-9 col-md-8 py-4">
+                <!-- Welcome Message -->
+                <div class="welcome-section mb-4">
+                    <h1 class="welcome-title text-white">Transaction History</h1>
+                </div>
+                
+                <!-- Page Description -->
+                <div class="mb-4">
+                    <p class="text-muted">View all your financial transactions on NexaBid</p>
+                </div>
+
+            <!-- Search Container -->
+            <div class="page-search-container">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control search-input" id="transactionSearch" placeholder="Search transactions">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" id="exportBtn">
+                                <i class="fas fa-download me-2"></i>Export
+                            </button>
+                            <button class="btn btn-primary" id="refreshBtn">
+                                <i class="fas fa-sync-alt me-2"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <ul class="nav nav-tabs mb-4" id="transactionTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="true">
+                        <i class="fas fa-list me-2"></i>All Transactions
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button" role="tab" aria-controls="payments" aria-selected="false">
+                        <i class="fas fa-credit-card me-2"></i>Payments
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="refunds-tab" data-bs-toggle="tab" data-bs-target="#refunds" type="button" role="tab" aria-controls="refunds" aria-selected="false">
+                        <i class="fas fa-undo me-2"></i>Refunds
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="transactionTabsContent">
+                <!-- All Transactions Tab -->
+                <div class="tab-pane fade show active" id="all" role="tabpanel" aria-labelledby="all-tab">
+                    <div class="table-container">
+                        <div id="allTransactionsContainer">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted mt-2">Loading transactions...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments Tab -->
+                <div class="tab-pane fade" id="payments" role="tabpanel" aria-labelledby="payments-tab">
+                    <div class="table-container">
+                        <div id="paymentsContainer">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted mt-2">Loading payments...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Refunds Tab -->
+                <div class="tab-pane fade" id="refunds" role="tabpanel" aria-labelledby="refunds-tab">
+                    <div class="table-container">
+                        <div id="refundsContainer">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted mt-2">Loading refunds...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <!-- Quick Actions Sidebar -->
+            <aside class="col-lg-3 col-md-4 py-4 quick-actions-sidebar">
+                <h2 class="sidebar-title">Quick Actions</h2>
+                <div class="d-grid gap-3">
+                    <a href="/dashboard" class="btn btn-primary btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Dashboard
+                    </a>
+                    <a href="/dashboard/my-listings" class="btn btn-primary btn-lg">
+                        <i class="fas fa-list me-2"></i>
+                        My Listings
+                    </a>
+                    <a href="/dashboard/my-participation" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-handshake me-2"></i>
+                        My Participation
+                    </a>
+                    <a href="/dashboard/account/settings" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-cog me-2"></i>
+                        Account Settings
+                    </a>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Include Logged User Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load transaction data when page loads
+    loadAllTransactions();
+    
+    // Load data when tabs are switched
+    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function(event) {
+            const target = event.target.getAttribute('data-bs-target');
+            if (target === '#all') {
+                loadAllTransactions();
+            } else if (target === '#payments') {
+                loadPayments();
+            } else if (target === '#refunds') {
+                loadRefunds();
+            }
+        });
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('transactionSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            filterTransactions(searchTerm);
+        });
+    }
+    
+    // Refresh button
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            loadAllTransactions();
+        });
+    }
+    
+    // Export button
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            exportTransactions();
+        });
+    }
+});
+
+let allTransactions = [];
+
+async function loadAllTransactions() {
+    try {
+        const response = await fetch('/dashboard/transactions/data', {
+            credentials: 'same-origin'
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            allTransactions = data.transactions;
+            displayTransactions(data.transactions, 'allTransactionsContainer');
+        } else {
+            showError('Failed to load transactions');
+        }
+    } catch (error) {
+        console.error('Error loading transactions:', error);
+        showError('Failed to load transactions');
+    }
+}
+
+async function loadPayments() {
+    try {
+        const response = await fetch('/dashboard/transactions/data?type=propertyBid', {
+            credentials: 'same-origin'
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            displayTransactions(data.transactions, 'paymentsContainer');
+        } else {
+            showError('Failed to load payments');
+        }
+    } catch (error) {
+        console.error('Error loading payments:', error);
+        showError('Failed to load payments');
+    }
+}
+
+async function loadRefunds() {
+    try {
+        const response = await fetch('/dashboard/transactions/data?type=refund', {
+            credentials: 'same-origin'
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            displayTransactions(data.transactions, 'refundsContainer');
+        } else {
+            showError('Failed to load refunds');
+        }
+    } catch (error) {
+        console.error('Error loading refunds:', error);
+        showError('Failed to load refunds');
+    }
+}
+
+function displayTransactions(transactions, containerId) {
+    const container = document.getElementById(containerId);
+    
+    if (transactions.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                <h4 class="text-white">No Transactions Found</h4>
+                <p class="text-muted">You haven't made any transactions yet.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = `
+        <div class="table-responsive">
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${transactions.map(transaction => `
+                        <tr>
+                            <td>${formatDate(transaction.createdAt)}</td>
+                            <td class="transaction-description">${transaction.description}</td>
+                            <td class="${transaction.amount >= 0 ? 'amount-positive' : 'amount-negative'}">
+                                ${transaction.amount >= 0 ? '+' : ''}₹${Math.abs(transaction.amount).toLocaleString()}
+                            </td>
+                            <td><span class="badge ${getStatusBadgeClass(transaction.status)}">${transaction.status}</span></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function filterTransactions(searchTerm) {
+    if (!searchTerm) {
+        displayTransactions(allTransactions, 'allTransactionsContainer');
+        return;
+    }
+    
+    const filtered = allTransactions.filter(transaction => 
+        transaction.description.toLowerCase().includes(searchTerm) ||
+        transaction.status.toLowerCase().includes(searchTerm) ||
+        transaction.amount.toString().includes(searchTerm)
+    );
+    
+    displayTransactions(filtered, 'allTransactionsContainer');
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-CA'); // YYYY-MM-DD format
+}
+
+function getStatusBadgeClass(status) {
+    switch(status.toLowerCase()) {
+        case 'completed': return 'bg-success';
+        case 'pending': return 'bg-warning';
+        case 'failed': return 'bg-danger';
+        case 'refunded': return 'bg-info';
+        case 'cancelled': return 'bg-secondary';
+        default: return 'bg-secondary';
+    }
+}
+
+function exportTransactions() {
+    // Simple CSV export
+    const csvContent = [
+        ['Date', 'Description', 'Amount', 'Status'],
+        ...allTransactions.map(t => [
+            formatDate(t.createdAt),
+            t.description,
+            t.amount,
+            t.status
+        ])
+    ].map(row => row.join(',')).join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'transactions.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function showError(message) {
+    // Create error alert
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+    alertDiv.innerHTML = `
+        <i class="fas fa-exclamation-triangle me-2"></i>${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insert at the top of the page
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+
+</body>
+</html>

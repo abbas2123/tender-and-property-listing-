@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexaBid - India's Premier Verified Marketplace</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/homepage.css">
+    <!-- NexaBid Support Chatbot CSS -->
+    <link rel="stylesheet" href="/css/chatbot.css">
+    <style>
+        /* Tender Card Styles */
+        .tender-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+        
+        .tender-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tender-header {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .tender-header h5 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .tender-status {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .tender-body {
+            padding: 1rem 1.5rem 1.5rem;
+        }
+        
+        .tender-body p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tender-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .tender-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .tender-info i {
+            width: 16px;
+            color: #007bff;
+        }
+        
+        /* Property Details Styles */
+        .property-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            margin-top: 0.5rem;
+        }
+        
+        .property-details span {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .property-price {
+            font-weight: 600;
+            color: #28a745 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <%- include('../guest-layout/guest-header') %>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="hero-content">
+                            <h1 class="hero-title">India's Premier Verified Marketplace</h1>
+                            <p class="hero-subtitle">Discover a secure platform for tenders and property listings, ensuring trust and transparency in every transaction.</p>
+                            <div class="hero-buttons">
+                                <a href="/tenders" class="btn btn-primary-custom">Explore Tenders</a>
+                                <a href="/properties" class="btn btn-primary-custom">Browse Properties</a>
+                            </div>
+                            <!-- Guest Access Notice -->
+                            <div class="guest-notice mt-4">
+                                <div class="alert alert-warning d-flex align-items-center" role="alert">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <div>
+                                        <strong>Guest Access:</strong> You're browsing as a guest. 
+                                        <a href="/register" class="alert-link">Sign up</a> or 
+                                        <a href="/login" class="alert-link">login</a> for full access to bid, list properties, and more features.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-dark">
+                            <i class="fas fa-search text-white"></i>
+                        </span>
+                        <input type="text" class="form-control search-bar" placeholder="Search for properties or tenders">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Listings Section -->
+    <section class="featured-listings">
+        <div class="container">
+            <h2 class="section-title">Featured Listings</h2>
+            <div class="row">
+                <% if (featuredProperties && featuredProperties.length > 0) { %>
+                    <% featuredProperties.forEach(function(property, index) { %>
+                        <div class="col-lg-4">
+                            <div class="featured-card">
+                                <img src="<%= property.media && property.media.length > 0 ? property.media[0] : 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80' %>" alt="<%= property.title %>">
+                                <div class="featured-card-body">
+                                    <h5><%= property.title %></h5>
+                                    <p><%= property.description ? property.description.substring(0, 100) + '...' : 'Property listing' %></p>
+                                    <div class="property-details">
+                                        <span class="property-type"><%= property.type.charAt(0).toUpperCase() + property.type.slice(1) %></span>
+                                        <span class="property-location"><%= property.location.district %>, <%= property.location.state %></span>
+                                        <span class="property-price">₹<%= (property.basePrice / 100000).toFixed(1) %>L</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No Featured Properties Available</h4>
+                            <p class="text-muted">Check back later for new property listings!</p>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active Tenders Section -->
+    <section class="active-tenders">
+        <div class="container">
+            <h2 class="section-title">Active Tenders</h2>
+            <div class="row">
+                <% if (activeTenders && activeTenders.length > 0) { %>
+                    <% activeTenders.forEach(function(tender, index) { %>
+                        <div class="col-lg-4">
+                            <div class="tender-card">
+                                <div class="tender-header">
+                                    <h5><%= tender.title %></h5>
+                                    <span class="tender-status badge bg-success">Active</span>
+                                </div>
+                                <div class="tender-body">
+                                    <p><%= tender.dept ? tender.dept.substring(0, 100) + '...' : 'Tender description' %></p>
+                                    <div class="tender-details">
+                                        <div class="tender-info">
+                                            <i class="fas fa-calendar"></i>
+                                            <span>Deadline: <%= new Date(tender.bidEndAt).toLocaleDateString() %></span>
+                                        </div>
+                                        <div class="tender-info">
+                                            <i class="fas fa-rupee-sign"></i>
+                                            <span>EMD: ₹<%= (tender.emdAmount / 100000).toFixed(1) %>L</span>
+                                        </div>
+                                        <div class="tender-info">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span><%= tender.category || 'General' %></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No Active Tenders Available</h4>
+                            <p class="text-muted">Check back later for new tender opportunities!</p>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Categories Section -->
+    <section class="featured-categories">
+        <div class="container">
+            <h2 class="section-title">Featured Categories</h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="category-buttons">
+                        <button class="btn category-btn active">Residential Properties</button>
+                        <button class="btn category-btn">Commercial Properties</button>
+                        <button class="btn category-btn">Government Tenders</button>
+                        <button class="btn category-btn">Private Tenders</button>
+                        <button class="btn category-btn">Land Auctions</button>
+                        <button class="btn category-btn active">Luxury Villas</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Section -->
+    <section class="why-choose-section">
+        <div class="container">
+            <h2 class="section-title">Why Choose NexaBid?</h2>
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-8">
+                    <p class="intro-text">Our platform prioritizes security and transparency, offering a seamless experience for both buyers and sellers.</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <span style="font-size: 3rem; color: #007bff;">✓</span>
+                        </div>
+                        <h4>Verified Listings</h4>
+                        <p>All vendors and listings undergo rigorous verification to ensure authenticity and prevent fraud.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h4>Wide Range of Options</h4>
+                        <p>Explore a diverse selection of tenders and properties across India, catering to various needs and preferences.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h4>Secure Transactions</h4>
+                        <p>Our secure payment gateway and escrow services protect your transactions, providing peace of mind throughout the process.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <%- include('../guest-layout/guest-footer') %>
+
+    <!-- NexaBid Support Chatbot -->
+    <div id="nexabid-chatbot" class="chatbot-container">
+        <!-- Chatbot Toggle Button -->
+        <div id="chatbot-toggle" class="chatbot-toggle">
+            <i class="fas fa-comments"></i>
+            <span class="chatbot-badge" id="chatbot-badge">1</span>
+        </div>
+
+        <!-- Chatbot Window -->
+        <div id="chatbot-window" class="chatbot-window">
+            <!-- Chatbot Header -->
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <div class="chatbot-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="chatbot-info">
+                        <h6 class="chatbot-name">NexaBid Support</h6>
+                        <span class="chatbot-status">Online</span>
+                    </div>
+                </div>
+                <div class="chatbot-controls">
+                    <button id="chatbot-minimize" class="chatbot-btn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button id="chatbot-close" class="chatbot-btn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chatbot Messages -->
+            <div class="chatbot-messages" id="chatbot-messages">
+                <!-- Messages will be added here -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="chatbot-quick-actions" id="chatbot-quick-actions">
+                <button class="quick-action-btn" data-action="browse-properties">
+                    <i class="fas fa-home"></i>
+                    Browse Properties
+                </button>
+                <button class="quick-action-btn" data-action="view-tenders">
+                    <i class="fas fa-file-contract"></i>
+                    View Tenders
+                </button>
+                <button class="quick-action-btn" data-action="account-help">
+                    <i class="fas fa-user"></i>
+                    Account Help
+                </button>
+                <button class="quick-action-btn" data-action="contact-support">
+                    <i class="fas fa-headset"></i>
+                    Contact Support
+                </button>
+            </div>
+
+            <!-- Chatbot Input -->
+            <div class="chatbot-input-container">
+                <div class="chatbot-input-wrapper">
+                    <input type="text" id="chatbot-input" class="chatbot-input" placeholder="Type your message...">
+                    <button id="chatbot-send" class="chatbot-send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="chatbot-typing" id="chatbot-typing" style="display: none;">
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span>NexaBid Support is typing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Homepage Specific JS -->
+    <script src="/js/homepage.js"></script>
+    <!-- Social Media Links Handler -->
+    <script src="/js/social-links.js"></script>
+    <!-- NexaBid Support Chatbot -->
+    <script src="/js/chatbot.js"></script>
+</body>
+</html>

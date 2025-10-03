@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css?v=<%= Date.now() %>">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .admin-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .admin-logo h1 {
+            color: #2c3e50;
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .admin-logo p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        
+        .form-floating {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1rem 0.75rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-admin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-admin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .admin-features {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .admin-features h6 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .admin-features ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .admin-features li {
+            color: #7f8c8d;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .admin-features li i {
+            color: #667eea;
+            margin-right: 0.5rem;
+            width: 16px;
+        }
+        
+        .back-to-site {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .back-to-site a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .back-to-site a:hover {
+            color: #764ba2;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .loading.show {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-logo">
+            <h1><i class="fas fa-shield-alt"></i> Admin</h1>
+            <p>NexaBid Administration</p>
+        </div>
+        
+        <form id="adminLoginForm">
+            <div class="form-floating">
+                <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+                <label for="email"><i class="fas fa-envelope me-2"></i>Admin Email</label>
+            </div>
+            
+            <div class="form-floating">
+                <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+                <label for="password"><i class="fas fa-lock me-2"></i>Password</label>
+            </div>
+            
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
+                <label class="form-check-label" for="rememberMe">
+                    Remember me
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-admin" id="loginBtn">
+                <span class="btn-text">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login to Admin Panel
+                </span>
+                <span class="loading">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Logging in...
+                </span>
+            </button>
+        </form>
+        
+        <div class="admin-features">
+            <h6><i class="fas fa-crown me-2"></i>Admin Features</h6>
+            <ul>
+                <li><i class="fas fa-users"></i> User Management</li>
+                <li><i class="fas fa-file-contract"></i> Tender Management</li>
+                <li><i class="fas fa-home"></i> Property Management</li>
+                <li><i class="fas fa-check-circle"></i> Verification Center</li>
+                <li><i class="fas fa-chart-bar"></i> Reports & Analytics</li>
+            </ul>
+        </div>
+        
+        <div class="back-to-site">
+            <a href="/"><i class="fas fa-arrow-left me-2"></i>Back to Main Site</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('adminLoginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const btnText = loginBtn.querySelector('.btn-text');
+            const loading = loginBtn.querySelector('.loading');
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Show loading state
+                btnText.style.display = 'none';
+                loading.classList.add('show');
+                loginBtn.disabled = true;
+                
+                try {
+                    const formData = new FormData(form);
+                    const data = {
+                        email: formData.get('email'),
+                        password: formData.get('password'),
+                        rememberMe: formData.get('rememberMe')
+                    };
+                    
+                    const response = await fetch('/admin/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // Show success message
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Welcome Admin!',
+                            text: `Hello ${data.email.split('@')[0]}! You have successfully logged in to the admin panel.`,
+                            showConfirmButton: false,
+                            timer: 2000,
+                            timerProgressBar: true
+                        });
+                        
+                        // Redirect to admin dashboard
+                        setTimeout(() => {
+                            window.location.href = result.redirect || '/admin/dashboard';
+                        }, 2000);
+                    } else {
+                        // Show error message
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Login Failed!',
+                            text: result.message || 'Admin login failed. Please try again.',
+                            confirmButtonText: 'Try Again'
+                        });
+                        
+                        // Reset button state
+                        btnText.style.display = 'inline-block';
+                        loading.classList.remove('show');
+                        loginBtn.disabled = false;
+                    }
+                    
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Login Error!',
+                        text: 'An error occurred during login. Please try again.',
+                        confirmButtonText: 'Try Again'
+                    });
+                    
+                    // Reset button state
+                    btnText.style.display = 'inline-block';
+                    loading.classList.remove('show');
+                    loginBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

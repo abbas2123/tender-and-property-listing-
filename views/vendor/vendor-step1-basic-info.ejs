@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Verification - Step 1 - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <!-- Header -->
+    <%- include('../loged-user/loged-header') %>
+
+<style>
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+        margin: 0 1rem;
+    }
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    .step.active .step-number {
+        background-color: #007bff;
+        color: white;
+    }
+    .step.completed .step-number {
+        background-color: #28a745;
+        color: white;
+    }
+    .step.pending .step-number {
+        background-color: #6c757d;
+        color: white;
+    }
+    .step-line {
+        width: 50px;
+        height: 2px;
+        background-color: #dee2e6;
+        margin: 0 1rem;
+    }
+    .step-line.completed {
+        background-color: #28a745;
+    }
+    .form-section {
+        background-color: #2a2a2a;
+        border-radius: 10px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .form-section h4 {
+        color: #007bff;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+    }
+</style>
+
+<div class="container-fluid py-5" style="background-color: #1a1a1a; min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-sm-12">
+            <div class="card bg-dark text-white shadow-lg border-0 rounded-lg p-4">
+                <div class="card-body">
+                    <h2 class="text-center text-white mb-4">Vendor Verification</h2>
+                    
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active">
+                            <div class="step-number">1</div>
+                            <span>Basic Information</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step pending">
+                            <div class="step-number">2</div>
+                            <span>Document Upload</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step pending">
+                            <div class="step-number">3</div>
+                            <span>Review & Submit</span>
+                        </div>
+                    </div>
+
+                    <form id="vendorBasicInfoForm">
+                        <!-- Personal Information -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-user me-2"></i>Personal Information</h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="firstName" class="form-label text-white">First Name *</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="firstName" name="firstName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="lastName" class="form-label text-white">Last Name *</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="lastName" name="lastName" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label text-white">Email Address *</label>
+                                    <input type="email" class="form-control bg-secondary text-white border-secondary" id="email" name="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label text-white">Phone Number *</label>
+                                    <input type="tel" class="form-control bg-secondary text-white border-secondary" id="phone" name="phone" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="dateOfBirth" class="form-label text-white">Date of Birth *</label>
+                                    <input type="date" class="form-control bg-secondary text-white border-secondary" id="dateOfBirth" name="dateOfBirth" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="gender" class="form-label text-white">Gender *</label>
+                                    <select class="form-select bg-secondary text-white border-secondary" id="gender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Business Information -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-building me-2"></i>Business Information</h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessName" class="form-label text-white">Business Name *</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="businessName" name="businessName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessType" class="form-label text-white">Business Type *</label>
+                                    <select class="form-select bg-secondary text-white border-secondary" id="businessType" name="businessType" required>
+                                        <option value="">Select Business Type</option>
+                                        <option value="sole-proprietorship">Sole Proprietorship</option>
+                                        <option value="partnership">Partnership</option>
+                                        <option value="private-limited">Private Limited</option>
+                                        <option value="public-limited">Public Limited</option>
+                                        <option value="llp">Limited Liability Partnership</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="panNumber" class="form-label text-white">PAN Number *</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="panNumber" name="panNumber" placeholder="ABCDE1234F" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="gstNumber" class="form-label text-white">GST Number (Optional)</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="gstNumber" name="gstNumber" placeholder="22ABCDE1234F1Z5">
+                                    <small class="form-text text-muted">Leave blank if you don't have a GST number</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address Information -->
+                        <div class="form-section">
+                            <h4><i class="fas fa-map-marker-alt me-2"></i>Address Information</h4>
+                            <div class="mb-3">
+                                <label for="address" class="form-label text-white">Street Address *</label>
+                                <textarea class="form-control bg-secondary text-white border-secondary" id="address" name="address" rows="3" required></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="city" class="form-label text-white">City *</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="city" name="city" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="state" class="form-label text-white">State *</label>
+                                    <select class="form-select bg-secondary text-white border-secondary" id="state" name="state" required>
+                                        <option value="">Select State</option>
+                                        <option value="kerala">Kerala</option>
+                                        <option value="tamil-nadu">Tamil Nadu</option>
+                                        <option value="karnataka">Karnataka</option>
+                                        <option value="maharashtra">Maharashtra</option>
+                                        <option value="delhi">Delhi</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="pincode" class="form-label text-white">PIN Code *</label>
+                                    <input type="text" class="form-control bg-secondary text-white border-secondary" id="pincode" name="pincode" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-section">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" name="termsCheck" required>
+                                <label class="form-check-label text-white" for="termsCheck">
+                                    I agree to the <a href="/privacy-policy" class="text-primary">Terms and Conditions</a> and <a href="/privacy-policy" class="text-primary">Privacy Policy</a> *
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-arrow-right me-2"></i>Next Step
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('vendorBasicInfoForm');
+        
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            Swal.fire({
+                title: 'Processing...',
+                text: 'Saving your basic information',
+                icon: 'info',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            try {
+                // Get form values
+                const firstName = document.getElementById('firstName').value;
+                const lastName = document.getElementById('lastName').value;
+                const email = document.getElementById('email').value;
+                const phone = document.getElementById('phone').value;
+                const dob = document.getElementById('dob').value;
+                const gender = document.getElementById('gender').value;
+                const businessName = document.getElementById('businessName').value;
+                const businessType = document.getElementById('businessType').value;
+                const panNumber = document.getElementById('panNumber').value;
+                const gstNumber = document.getElementById('gstNumber').value; // Optional
+                const addressLine1 = document.getElementById('addressLine1').value;
+                const addressLine2 = document.getElementById('addressLine2').value;
+                const city = document.getElementById('city').value;
+                const state = document.getElementById('state').value;
+                const zip = document.getElementById('zip').value;
+
+                // Basic validation (GST is optional)
+                if (!firstName || !lastName || !email || !phone || !dob || !gender || 
+                    !businessName || !businessType || !panNumber || !addressLine1 || 
+                    !city || !state || !zip) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Missing Information',
+                        text: 'Please fill in all required fields (GST is optional).'
+                    });
+                    return;
+                }
+
+                // Submit to step completion API
+                const response = await fetch('/vendor/step1-complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        firstName: firstName,
+                        lastName: lastName,
+                        fullName: `${firstName} ${lastName}`,
+                        email: email,
+                        phone: phone,
+                        dob: dob,
+                        gender: gender,
+                        businessName: businessName,
+                        businessType: businessType,
+                        panNumber: panNumber,
+                        gstNumber: gstNumber, // Optional field
+                        addressLine1: addressLine1,
+                        addressLine2: addressLine2,
+                        city: city,
+                        state: state,
+                        zip: zip
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Step 1 Completed!',
+                        text: 'Your basic information has been saved successfully.',
+                        icon: 'success',
+                        confirmButtonText: 'Continue to Step 2'
+                    }).then(() => {
+                        window.location.href = data.redirectUrl;
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.message || 'Failed to save information. Please try again.'
+                    });
+                }
+                
+            } catch (error) {
+                Swal.fire({
+                    title: 'Error',
+                    text: 'An error occurred while saving your information. Please try again.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    });
+</script>
+
+    <!-- Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Tenders - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/tenders.css">
+    <!-- NexaBid Support Chatbot CSS -->
+    <link rel="stylesheet" href="/css/chatbot.css">
+</head>
+<body class="bg-dark text-white">
+    <!-- Header -->
+    <%- include('../guest-layout/guest-header') %>
+
+    <!-- Browse Tenders Section -->
+    <section class="browse-tenders-section py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold mb-3">Browse Tenders</h1>
+                        <p class="lead text-white-50">Explore a wide range of verified tenders across India.</p>
+                        <!-- Guest Access Notice -->
+                        <div class="guest-notice mb-4">
+                            <div class="alert alert-info d-flex align-items-center justify-content-center" role="alert">
+                                <i class="fas fa-lock me-2"></i>
+                                <div>
+                                    <strong>Guest Access:</strong> You can view tenders but need to 
+                                    <a href="/register" class="alert-link">register</a> or 
+                                    <a href="/login" class="alert-link">login</a> to submit bids and access full features.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Buttons -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                                <button class="btn btn-outline-secondary filter-btn" data-filter="department">
+                                    <i class="fas fa-building me-2"></i>Department
+                                </button>
+                                <button class="btn btn-outline-secondary filter-btn" data-filter="location">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Location
+                                </button>
+                                <button class="btn btn-outline-secondary filter-btn" data-filter="status">
+                                    <i class="fas fa-info-circle me-2"></i>Status
+                                </button>
+                                <button class="btn btn-outline-secondary filter-btn" data-filter="deadline">
+                                    <i class="fas fa-calendar me-2"></i>Deadline
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Search Bar -->
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-lg-8">
+                            <div class="input-group search-bar-lg">
+                                <span class="input-group-text bg-dark border-secondary text-white">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control bg-dark border-secondary text-white" 
+                                       placeholder="Search for tenders by keyword, department, or location">
+                                <button class="btn btn-primary">Search</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Dropdowns -->
+                    <div class="row justify-content-center mb-5">
+                        <div class="col-lg-10">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <select class="form-select bg-dark border-secondary text-white">
+                                        <option selected>Department</option>
+                                        <option>Public Works Department</option>
+                                        <option>Health Services Department</option>
+                                        <option>Education Department</option>
+                                        <option>Information Technology Department</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select bg-dark border-secondary text-white">
+                                        <option selected>Location</option>
+                                        <option>Mumbai</option>
+                                        <option>Delhi</option>
+                                        <option>Bangalore</option>
+                                        <option>Chennai</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select bg-dark border-secondary text-white">
+                                        <option selected>Status</option>
+                                        <option>Open</option>
+                                        <option>Closed</option>
+                                        <option>Upcoming</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select bg-dark border-secondary text-white">
+                                        <option selected>Deadline</option>
+                                        <option>This Week</option>
+                                        <option>This Month</option>
+                                        <option>Next Month</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active Tenders Section -->
+    <section class="active-tenders-section py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="display-5 fw-bold mb-4">Active Tenders</h2>
+                    
+                    <!-- Tender Listings -->
+                    <div class="tender-list">
+                        <% if (tenders && tenders.length > 0) { %>
+                            <% tenders.forEach(function(tender, index) { %>
+                                <div class="tender-item mb-4 p-4 bg-dark border border-secondary rounded">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-8">
+                                            <h5 class="fw-bold mb-2"><%= tender.title %></h5>
+                                            <p class="text-white-50 mb-1">
+                                                <%= tender.dept || 'General Department' %> | 
+                                                <%= tender.status.charAt(0).toUpperCase() + tender.status.slice(1) %> | 
+                                                Deadline: <%= new Date(tender.bidEndAt).toLocaleDateString('en-GB') %>
+                                            </p>
+                                            <div class="d-flex gap-2 mt-2">
+                                                <% if (tender.status === 'published') { %>
+                                                    <span class="badge bg-success">Open</span>
+                                                <% } else if (tender.status === 'closed') { %>
+                                                    <span class="badge bg-danger">Closed</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-warning"><%= tender.status.charAt(0).toUpperCase() + tender.status.slice(1) %></span>
+                                                <% } %>
+                                                <span class="badge bg-primary"><%= tender.category || 'General' %></span>
+                                            </div>
+                                            <!-- Guest Restriction -->
+                                            <div class="guest-restriction mt-2">
+                                                <small class="text-warning">
+                                                    <i class="fas fa-lock me-1"></i>
+                                                    Login required to submit bid
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="tender-image-placeholder <%= tender.category ? tender.category.toLowerCase() : 'general' %>">
+                                                <% if (tender.category === 'Infrastructure' || tender.category === 'Construction') { %>
+                                                    <i class="fas fa-bridge"></i>
+                                                    <span>Infrastructure</span>
+                                                <% } else if (tender.category === 'Healthcare' || tender.category === 'Medical') { %>
+                                                    <i class="fas fa-medkit"></i>
+                                                    <span>Medical</span>
+                                                <% } else if (tender.category === 'Education') { %>
+                                                    <i class="fas fa-school"></i>
+                                                    <span>Education</span>
+                                                <% } else if (tender.category === 'Technology' || tender.category === 'IT') { %>
+                                                    <i class="fas fa-laptop-code"></i>
+                                                    <span>Technology</span>
+                                                <% } else { %>
+                                                    <i class="fas fa-file-contract"></i>
+                                                    <span>General</span>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <div class="text-center py-5">
+                                <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No Tenders Available</h4>
+                                <p class="text-muted">Check back later for new tender opportunities!</p>
+                            </div>
+                        <% } %>
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div class="text-center mt-4" id="load-more-container">
+                        <% if (pagination.hasNext) { %>
+                            <button class="btn btn-outline-primary btn-lg" id="load-more-btn" data-page="<%= pagination.nextPage %>">
+                                <span class="btn-text">Load More Tenders</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            </button>
+                        <% } else { %>
+                            <p class="text-muted">No more tenders to load</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <%- include('../guest-layout/guest-footer') %>
+
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/js/main.js"></script>
+    <script src="/js/load-more.js"></script>
+    <!-- NexaBid Support Chatbot -->
+    <script src="/js/chatbot.js"></script>
+</body>
+</html>

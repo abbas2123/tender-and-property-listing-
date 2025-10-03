@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, private">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Last-Modified" content="<%= new Date().toUTCString() %>">
+    <meta name="robots" content="noindex, nofollow">
+    <title><%= title %></title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/properties.css">
+    <style>
+        .main-content {
+            background-color: #1a1a1a;
+            min-height: calc(100vh - 76px);
+            padding: 40px 0;
+        }
+        
+        .property-header {
+            background: linear-gradient(135deg, #2d2d2d, #404040);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .property-title {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .property-location {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .property-price {
+            color: #00d4aa;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .property-actions {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-save {
+            background-color: #007bff;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-save:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-save.saved {
+            background-color: #28a745;
+        }
+        
+        .btn-save.saved:hover {
+            background-color: #218838;
+        }
+        
+        .property-details {
+            background-color: #2d2d2d;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .detail-section {
+            margin-bottom: 25px;
+        }
+        
+        .detail-section h5 {
+            color: #ffffff;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #404040;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #b0b0b0;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .property-description {
+            color: #e0e0e0;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        
+        .property-images {
+            background-color: #2d2d2d;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .bids-section {
+            background-color: #2d2d2d;
+            border-radius: 12px;
+            padding: 30px;
+        }
+        
+        .bid-item {
+            background-color: #404040;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .bid-amount {
+            color: #00d4aa;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .bid-bidder {
+            color: #b0b0b0;
+        }
+        
+        .bid-time {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-listed {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-sold {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .status-reserved {
+            background-color: #ffc107;
+            color: #000;
+        }
+        
+        .auction-info {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .auction-timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .property-actions {
+                position: static;
+                margin-top: 20px;
+            }
+            
+            .property-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <!-- Include appropriate header based on authentication -->
+    <% if (isAuthenticated) { %>
+        <%- include('../loged-user/loged-header') %>
+    <% } else { %>
+        <%- include('../guest-layout/guest-header') %>
+    <% } %>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Property Header -->
+            <div class="property-header">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="property-title"><%= property.title %></h1>
+                        <p class="property-location">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            <%= property.location.district %>, <%= property.location.state %>
+                        </p>
+                        <div class="property-price">
+                            <i class="fas fa-rupee-sign me-1"></i>
+                            <%= property.basePrice ? property.basePrice.toLocaleString() : 'Price on request' %>
+                        </div>
+                        <span class="status-badge status-<%= property.status %>">
+                            <%= property.status.charAt(0).toUpperCase() + property.status.slice(1) %>
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="property-actions">
+                            <% if (isAuthenticated) { %>
+                                <button class="btn-save" id="savePropertyBtn" data-property-id="<%= property._id %>">
+                                    <i class="fas fa-bookmark me-1"></i>
+                                    <span class="save-text">Save</span>
+                                </button>
+                            <% } else { %>
+                                <a href="/login" class="btn btn-primary">
+                                    <i class="fas fa-sign-in-alt me-1"></i>
+                                    Login to Save
+                                </a>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Details -->
+            <div class="property-details">
+                <h5><i class="fas fa-info-circle me-2"></i>Property Details</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Property Type</span>
+                            <span class="detail-value"><%= property.type.charAt(0).toUpperCase() + property.type.slice(1) %></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Base Price</span>
+                            <span class="detail-value">₹<%= property.basePrice ? property.basePrice.toLocaleString() : 'Not specified' %></span>
+                        </div>
+                        <% if (property.buyNowPrice) { %>
+                        <div class="detail-item">
+                            <span class="detail-label">Buy Now Price</span>
+                            <span class="detail-value">₹<%= property.buyNowPrice.toLocaleString() %></span>
+                        </div>
+                        <% } %>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Current Bid</span>
+                            <span class="detail-value">₹<%= property.currentBid ? property.currentBid.amount.toLocaleString() : 'No bids yet' %></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Bids</span>
+                            <span class="detail-value"><%= property.bids ? property.bids.length : 0 %></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Listed By</span>
+                            <span class="detail-value"><%= property.sellerId ? property.sellerId.name : 'N/A' %></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auction Information -->
+            <% if (property.auction) { %>
+                <div class="auction-info">
+                    <h5><i class="fas fa-gavel me-2"></i>Auction Information</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Starts:</strong> <%= new Date(property.auction.startsAt).toLocaleString() %>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Ends:</strong> <%= new Date(property.auction.endsAt).toLocaleString() %>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Step:</strong> ₹<%= property.auction.step ? property.auction.step.toLocaleString() : 'N/A' %>
+                        </div>
+                    </div>
+                    <% if (property.auction.reservePrice) { %>
+                        <div class="mt-2">
+                            <strong>Reserve Price:</strong> ₹<%= property.auction.reservePrice.toLocaleString() %>
+                        </div>
+                    <% } %>
+                </div>
+            <% } %>
+
+            <!-- Property Images -->
+            <% if (property.media && property.media.length > 0) { %>
+                <div class="property-images">
+                    <h5><i class="fas fa-images me-2"></i>Property Images</h5>
+                    <div class="image-gallery">
+                        <% property.media.forEach(image => { %>
+                            <div class="gallery-item">
+                                <img src="<%= image %>" alt="Property Image" onclick="openImageModal('<%= image %>')">
+                            </div>
+                        <% }); %>
+                    </div>
+                </div>
+            <% } %>
+
+            <!-- Property Description -->
+            <div class="property-details">
+                <h5><i class="fas fa-align-left me-2"></i>Description</h5>
+                <p class="property-description"><%= property.description %></p>
+            </div>
+
+            <!-- Bids Section -->
+            <% if (bids && bids.length > 0) { %>
+                <div class="bids-section">
+                    <h5><i class="fas fa-gavel me-2"></i>Recent Bids</h5>
+                    <% bids.forEach(bid => { %>
+                        <div class="bid-item">
+                            <div>
+                                <div class="bid-amount">₹<%= bid.amount.toLocaleString() %></div>
+                                <div class="bid-bidder">by <%= bid.bidderId ? bid.bidderId.name : 'Anonymous' %></div>
+                            </div>
+                            <div class="bid-time">
+                                <%= new Date(bid.bidAt).toLocaleString() %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white" id="imageModalLabel">Property Image</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" alt="Property Image" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include appropriate footer -->
+    <% if (isAuthenticated) { %>
+        <%- include('../loged-user/loged-footer') %>
+    <% } else { %>
+        <%- include('../guest-layout/guest-footer') %>
+    <% } %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Save/Unsave property functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const saveBtn = document.getElementById('savePropertyBtn');
+            if (saveBtn) {
+                // Check if property is already saved
+                checkSavedStatus();
+                
+                saveBtn.addEventListener('click', function() {
+                    const propertyId = this.getAttribute('data-property-id');
+                    toggleSaveProperty(propertyId);
+                });
+            }
+        });
+        
+        function checkSavedStatus() {
+            // This would typically check the user's saved properties
+            // For now, we'll assume it's not saved
+            const saveBtn = document.getElementById('savePropertyBtn');
+            if (saveBtn) {
+                saveBtn.classList.remove('saved');
+                saveBtn.querySelector('.save-text').textContent = 'Save';
+            }
+        }
+        
+        function toggleSaveProperty(propertyId) {
+            const saveBtn = document.getElementById('savePropertyBtn');
+            const saveText = saveBtn.querySelector('.save-text');
+            
+            fetch(`/dashboard/saved-listings/property/${propertyId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.saved) {
+                        saveBtn.classList.add('saved');
+                        saveText.textContent = 'Saved';
+                        showNotification(data.message, 'success');
+                    } else {
+                        saveBtn.classList.remove('saved');
+                        saveText.textContent = 'Save';
+                        showNotification(data.message, 'info');
+                    }
+                } else {
+                    showNotification('Failed to update saved status', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('An error occurred', 'error');
+            });
+        }
+        
+        // Open image modal
+        function openImageModal(imageSrc) {
+            const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+            document.getElementById('modalImage').src = imageSrc;
+            modal.show();
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

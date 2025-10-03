@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="bg-dark">
+    <!-- Registration Section -->
+    <section class="register-section min-vh-100 d-flex align-items-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-5 col-md-7 col-sm-9">
+                    <!-- Registration Card -->
+                    <div class="register-card">
+                        <!-- Header -->
+                        <div class="register-header text-center mb-4">
+                            <h2 class="register-title">Create your account</h2>
+                        </div>
+
+                        <!-- Registration Form -->
+                        <div id="registerForm" class="register-form">
+                            <!-- Full Name Field -->
+                            <div class="form-group mb-3">
+                                <label for="fullName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                            </div>
+
+                            <!-- Email Field -->
+                            <div class="form-group mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                            </div>
+
+                            <!-- Password Field -->
+                            <div class="form-group mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="password-input-group">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Create a password" required>
+                                    <button type="button" class="password-toggle" id="passwordToggle">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Confirm Password Field -->
+                            <div class="form-group mb-3">
+                                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                <div class="password-input-group">
+                                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                                    <button type="button" class="password-toggle" id="confirmPasswordToggle">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Terms and Conditions Checkbox -->
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" id="termsCheck" name="termsCheck" required>
+                                <label class="form-check-label" for="termsCheck">
+                                    I agree to the <a href="/privacy-policy" class="terms-link">Terms and Conditions</a>
+                                </label>
+                            </div>
+
+                            <!-- Register Button -->
+                            <button type="button" onclick="handleRegister()" class="btn btn-primary register-btn w-100 mb-3" id="registerBtn">
+                                <span class="btn-text">Register</span>
+                                <span class="btn-loading" style="display: none;">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>
+                                    Creating Account...
+                                </span>
+                            </button>
+
+                            <!-- Google Sign Up Button -->
+                            <button type="button" class="btn btn-google w-100 mb-3" id="googleSignUp">
+                                <i class="fab fa-google me-2"></i>
+                                Sign up with Google
+                            </button>
+                        </div>
+
+                        <!-- Login Link -->
+                        <div class="login-link text-center">
+                            <span class="login-text">Already have an account? </span>
+                            <a href="/login" class="login-link-text">Log in</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Custom JS -->
+    <script src="/js/main.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        // Password toggle functionality
+        function togglePassword(fieldId, button) {
+            const field = document.getElementById(fieldId);
+            const icon = button.querySelector('i');
+            
+            if (!field || !icon) {
+                return;
+            }
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Registration handler
+        function handleRegister() {
+            console.log('Register button clicked! JavaScript is working!');
+            
+            // Get form elements
+            const fullNameEl = document.getElementById('fullName');
+            const emailEl = document.getElementById('email');
+            const passwordEl = document.getElementById('password');
+            const confirmPasswordEl = document.getElementById('confirmPassword');
+            const termsEl = document.getElementById('termsCheck');
+            
+            console.log('Form elements found:', {
+                fullName: fullNameEl,
+                email: emailEl,
+                password: passwordEl,
+                confirmPassword: confirmPasswordEl,
+                terms: termsEl
+            });
+            
+            // Check if elements exist
+            if (!fullNameEl || !emailEl || !passwordEl || !confirmPasswordEl || !termsEl) {
+                Swal.fire("Error!", "Form elements not found. Please refresh the page.", "error");
+                return;
+            }
+            
+            // Get form data
+            const data = {
+                fullName: fullNameEl.value.trim(),
+                email: emailEl.value.trim(),
+                password: passwordEl.value,
+                confirmPassword: confirmPasswordEl.value,
+                termsCheck: termsEl.checked ? 'on' : ''
+            };
+            
+            
+            // Enhanced validation
+            if (!data.fullName) {
+                Swal.fire("Error!", "Please enter your full name", "error");
+                fullNameEl.focus();
+                return;
+            }
+            
+            if (data.fullName.length < 2) {
+                Swal.fire("Error!", "Full name must be at least 2 characters", "error");
+                fullNameEl.focus();
+                return;
+            }
+            
+            if (!data.email) {
+                Swal.fire("Error!", "Please enter your email address", "error");
+                emailEl.focus();
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(data.email)) {
+                Swal.fire("Error!", "Please enter a valid email address", "error");
+                emailEl.focus();
+                return;
+            }
+            
+            if (!data.password) {
+                Swal.fire("Error!", "Please enter a password", "error");
+                passwordEl.focus();
+                return;
+            }
+            
+            if (data.password.length < 6) {
+                Swal.fire("Error!", "Password must be at least 6 characters", "error");
+                passwordEl.focus();
+                return;
+            }
+            
+            if (!data.confirmPassword) {
+                Swal.fire("Error!", "Please confirm your password", "error");
+                confirmPasswordEl.focus();
+                return;
+            }
+            
+            if (data.password !== data.confirmPassword) {
+                Swal.fire("Error!", "Passwords do not match", "error");
+                confirmPasswordEl.focus();
+                return;
+            }
+            
+            if (!termsEl.checked) {
+                Swal.fire("Error!", "Please agree to the terms and conditions", "error");
+                termsEl.focus();
+                return;
+            }
+            
+            // Disable button
+            const submitBtn = document.getElementById('registerBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="btn-loading"><i class="fas fa-spinner fa-spin me-2"></i>Creating Account...</span>';
+            
+            // Make API call
+            console.log('Making API call to /auth/register with data:', data);
+            fetch('/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                console.log('API response received:', response);
+                return response.json();
+            })
+            .then(result => {
+                console.log('API result:', result);
+                
+                if (result.success || result.message && result.message.includes('successful')) {
+                    Swal.fire("Account Created!", result.message || "Your account has been created successfully. Please check your email for verification code.", "success");
+                    setTimeout(() => {
+                        // Use redirect from server response or default to verification
+                        const redirectUrl = result.redirect || '/verification';
+                        window.location.href = redirectUrl;
+                    }, 2000);
+                } else {
+                    Swal.fire("Registration Failed!", result.message || "Registration failed. Please try again.", "error");
+                }
+            })
+            .catch(error => {
+                Swal.fire("Registration Failed!", error.message || "Registration failed. Please try again.", "error");
+            })
+            .finally(() => {
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span class="btn-text">Register</span>';
+            });
+        }
+
+        // Initialize password toggles
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Enhanced back navigation prevention
+            preventBackNavigation();
+            
+            // Debug: Check if all form elements exist
+            const elements = {
+                fullName: document.getElementById('fullName'),
+                email: document.getElementById('email'),
+                password: document.getElementById('password'),
+                confirmPassword: document.getElementById('confirmPassword'),
+                termsCheck: document.getElementById('termsCheck'),
+                registerBtn: document.getElementById('registerBtn')
+            };
+            
+            
+            // Note: Password toggle event listeners are handled in /public/js/auth.js
+            // to avoid duplicate event listeners
+            
+            // Test button click
+            const registerBtn = document.getElementById('registerBtn');
+            if (registerBtn) {
+            } else {
+            }
+            
+            // Test SweetAlert2
+            if (typeof Swal !== 'undefined') {
+            } else {
+            }
+        });
+        
+        // Enhanced back navigation prevention
+        function preventBackNavigation() {
+            // Check if user is authenticated (has session)
+            fetch('/auth/current-user')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.user) {
+                        // User is authenticated, redirect to dashboard
+                        window.location.replace('/dashboard');
+                    }
+                })
+                .catch(error => {
+                    // User is not authenticated, allow normal access
+                });
+        }
+    </script>
+</body>
+</html>

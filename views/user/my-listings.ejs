@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, private">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Last-Modified" content="<%= new Date().toUTCString() %>">
+    <meta name="robots" content="noindex, nofollow">
+    <title>My Listings - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .main-content {
+            background-color: #1a1a1a;
+            min-height: calc(100vh - 76px);
+            padding: 40px 0;
+        }
+        
+        .page-title {
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid #404040;
+            margin-bottom: 30px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #ffffff;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 15px 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            color: #007bff;
+            border-color: transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #007bff;
+            background: transparent;
+            border-color: transparent;
+            border-bottom-color: #007bff;
+        }
+        
+        .table-container {
+            background-color: #2d2d2d;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #404040;
+        }
+        
+        .empty-state i.fa-lock {
+            color: #dc3545;
+        }
+        
+        .empty-state h4 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .action-links {
+                flex-direction: column;
+                gap: 5px;
+                align-items: flex-start;
+            }
+            
+            .action-links .separator {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <!-- Include Logged User Header -->
+    <%- include('../loged-user/loged-header') %>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <h1 class="page-title">My Listings</h1>
+            
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs" id="listingsTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="properties-tab" data-bs-toggle="tab" data-bs-target="#properties" type="button" role="tab" aria-controls="properties" aria-selected="true">
+                        Properties
+                    </button>
+                </li>
+                <% if (user && user.vendorVerified) { %>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tenders-tab" data-bs-toggle="tab" data-bs-target="#tenders" type="button" role="tab" aria-controls="tenders" aria-selected="false">
+                        Tenders
+                    </button>
+                </li>
+                <% } %>
+            </ul>
+            
+            <!-- Tab Content -->
+            <div class="tab-content" id="listingsTabContent">
+                <!-- Properties Tab -->
+                <div class="tab-pane fade show active" id="properties" role="tabpanel" aria-labelledby="properties-tab">
+                    <div class="listings-grid">
+                        <% if (properties && properties.length > 0) { %>
+                            <% properties.forEach(function(property, index) { %>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card h-100 bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <span class="badge bg-<%= property.status === 'listed' ? 'success' : property.status === 'draft' ? 'warning' : 'secondary' %>"><%= property.status %></span>
+                                                <small class="text-muted"><%= new Date(property.createdAt).toLocaleDateString() %></small>
+                                            </div>
+                                            <h5 class="card-title text-white mb-2"><%= property.title %></h5>
+                                            <p class="card-text text-muted mb-3"><%= property.description ? property.description.substring(0, 100) + '...' : 'Property listing' %></p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-success fw-bold">₹<%= property.basePrice ? (property.basePrice / 100000).toFixed(1) + 'L' : 'Price on request' %></span>
+                                                <button class="btn btn-outline-primary btn-sm">View Details</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <div class="empty-state">
+                                <i class="fas fa-home"></i>
+                                <h4>No Properties Listed</h4>
+                                <p>You haven't listed any properties yet. Start by creating your first property listing.</p>
+                                <a href="/properties/create" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>List a Property
+                                </a>
+                            </div>
+                        <% } %>
+                    </div>
+                    
+                    <!-- Load More Button for Properties -->
+                    <% if (properties && properties.length > 0 && pagination && pagination.hasNext) { %>
+                        <div class="text-center mt-4" id="load-more-container">
+                            <button id="load-more-btn" class="btn btn-outline-primary btn-lg" data-page="<%= pagination.nextPage %>">
+                                <span class="btn-text">Load More Properties</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    <% } %>
+                </div>
+                
+                <!-- Tenders Tab -->
+                <div class="tab-pane fade" id="tenders" role="tabpanel" aria-labelledby="tenders-tab">
+                    <div class="table-container">
+                        <% if (user && user.vendorVerified) { %>
+                        <div class="empty-state">
+                            <i class="fas fa-file-contract"></i>
+                            <h4>No Tenders Listed</h4>
+                            <p>You haven't created any tenders yet. Start by creating your first tender.</p>
+                            <a href="/tenders/create" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Create a Tender
+                            </a>
+                        </div>
+                        <% } else { %>
+                        <div class="empty-state">
+                            <i class="fas fa-lock"></i>
+                            <h4>Vendor Verification Required</h4>
+                            <p>You need to be a verified vendor to create and manage tenders. Complete your vendor verification to access this feature.</p>
+                            <a href="/dashboard/verification" class="btn btn-primary">
+                                <i class="fas fa-user-check me-2"></i>Become a Vendor
+                            </a>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Logged User Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Load More Functionality -->
+    <script src="/js/load-more.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabButtons = document.querySelectorAll('[data-bs-toggle="tab"]');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('data-bs-target');
+                    const tabPane = document.querySelector(target);
+                    
+                    // Check if user is trying to access tenders without vendor verification
+                    if (target === '#tenders' && !<%= user && user.vendorVerified ? 'true' : 'false' %>) {
+                        // Show vendor verification message
+                        alert('You need to be a verified vendor to access tenders. Please complete your vendor verification first.');
+                        return;
+                    }
+                    
+                    // Remove active class from all tabs and panes
+                    document.querySelectorAll('.nav-link').forEach(tab => tab.classList.remove('active'));
+                    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('show', 'active'));
+                    
+                    // Add active class to clicked tab and corresponding pane
+                    this.classList.add('active');
+                    tabPane.classList.add('show', 'active');
+                });
+            });
+            
+        });
+    </script>
+</body>
+</html>

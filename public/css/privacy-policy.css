@@ -1,0 +1,252 @@
+/* Privacy Policy Page Styles */
+
+/* Privacy Policy Section */
+.privacy-policy-section {
+    min-height: 100vh;
+    padding-top: 80px;
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+}
+
+/* Privacy Content */
+.privacy-content {
+    background: rgba(45, 55, 72, 0.8);
+    border-radius: 12px;
+    padding: 40px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Privacy Sections */
+.privacy-section {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 30px;
+}
+
+.privacy-section:last-child {
+    border-bottom: none;
+}
+
+/* Section Headings */
+.privacy-section h2 {
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.privacy-section h2 i {
+    color: #007bff;
+    font-size: 1.3rem;
+    margin-right: 12px;
+}
+
+/* Privacy Text */
+.privacy-text {
+    color: #e2e8f0;
+    line-height: 1.7;
+}
+
+.privacy-text p {
+    font-size: 1rem;
+    margin-bottom: 15px;
+}
+
+/* Lists */
+.privacy-text ul {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.privacy-text li {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    padding: 8px 0;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.privacy-text li:hover {
+    background: rgba(0, 123, 255, 0.1);
+    padding-left: 8px;
+}
+
+.privacy-text li i {
+    color: #007bff;
+    font-size: 0.9rem;
+    margin-right: 10px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.privacy-text li strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 8px;
+    border: none;
+    padding: 15px 20px;
+    margin-top: 20px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.alert-info {
+    background: rgba(23, 162, 184, 0.1);
+    border: 1px solid rgba(23, 162, 184, 0.3);
+    color: #17a2b8;
+}
+
+.alert-warning {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    color: #ffc107;
+}
+
+.alert-secondary {
+    background: rgba(108, 117, 125, 0.1);
+    border: 1px solid rgba(108, 117, 125, 0.3);
+    color: #6c757d;
+}
+
+.alert i {
+    margin-right: 8px;
+    font-size: 1rem;
+}
+
+/* Contact Information */
+.contact-info {
+    background: rgba(0, 123, 255, 0.05);
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid rgba(0, 123, 255, 0.2);
+}
+
+.contact-info p {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.contact-info i {
+    color: #007bff;
+    margin-right: 10px;
+    width: 16px;
+    text-align: center;
+}
+
+.contact-info strong {
+    color: #ffffff;
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+/* Page Title */
+.display-4 {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+}
+
+/* Text Colors */
+.text-white-75 {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .privacy-content {
+        padding: 25px;
+        margin: 0 15px;
+    }
+    
+    .privacy-section h2 {
+        font-size: 1.3rem;
+    }
+    
+    .privacy-text p {
+        font-size: 0.95rem;
+    }
+    
+    .contact-info {
+        padding: 15px;
+    }
+    
+    .display-4 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .privacy-content {
+        padding: 20px;
+        margin: 0 10px;
+    }
+    
+    .privacy-section {
+        padding-bottom: 25px;
+    }
+    
+    .privacy-section h2 {
+        font-size: 1.2rem;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .privacy-section h2 i {
+        margin-bottom: 8px;
+    }
+    
+    .alert {
+        padding: 12px 15px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Animation */
+.privacy-section {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover Effects */
+.privacy-text li:hover {
+    transform: translateX(5px);
+}
+
+.contact-info:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.2);
+}
+
+/* Scroll Animations */
+.privacy-section:nth-child(1) { animation-delay: 0.1s; }
+.privacy-section:nth-child(2) { animation-delay: 0.2s; }
+.privacy-section:nth-child(3) { animation-delay: 0.3s; }
+.privacy-section:nth-child(4) { animation-delay: 0.4s; }
+.privacy-section:nth-child(5) { animation-delay: 0.5s; }
+.privacy-section:nth-child(6) { animation-delay: 0.6s; }
+.privacy-section:nth-child(7) { animation-delay: 0.7s; }
+.privacy-section:nth-child(8) { animation-delay: 0.8s; }

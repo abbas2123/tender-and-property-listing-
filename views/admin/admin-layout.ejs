@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Admin Portal - NexaBid' %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/admin.css" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        /* Override text colors for visibility */
+        * {
+            color: #f8fafc !important;
+        }
+        
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        /* Ensure all text is visible */
+        h1, h2, h3, h4, h5, h6, p, span, div, td, th {
+            color: #f8fafc !important;
+        }
+        
+        .table td, .table th {
+            color: #f8fafc !important;
+        }
+        
+        .form-input {
+            color: #f8fafc !important;
+        }
+        
+        .form-label {
+            color: #f8fafc !important;
+        }
+        
+        .btn {
+            color: #ffffff !important;
+        }
+        
+        .badge {
+            color: #ffffff !important;
+        }
+        
+        .status-badge {
+            color: #ffffff !important;
+        }
+        
+        .page-title h1 {
+            color: #f8fafc !important;
+        }
+        
+        .page-description {
+            color: #9ca3af !important;
+        }
+        
+        .card-title {
+            color: #f8fafc !important;
+        }
+        
+        .card-description {
+            color: #9ca3af !important;
+        }
+        
+        .tab-button {
+            color: #9ca3af !important;
+        }
+        
+        .tab-button.active {
+            color: #3b82f6 !important;
+        }
+        
+        .modal-content h2 {
+            color: #f8fafc !important;
+        }
+        
+        .modal-content p {
+            color: #9ca3af !important;
+        }
+        
+        /* JavaScript-generated content styles */
+        .font-mono {
+            font-family: monospace !important;
+            color: #f8fafc !important;
+        }
+        
+        .text-sm {
+            font-size: 0.875rem !important;
+            color: #f8fafc !important;
+        }
+        
+        .text-xs {
+            font-size: 0.75rem !important;
+            color: #9ca3af !important;
+        }
+        
+        .font-medium {
+            font-weight: 500 !important;
+            color: #f8fafc !important;
+        }
+        
+        .text-gray-600 {
+            color: #9ca3af !important;
+        }
+        
+        .text-gray-500 {
+            color: #9ca3af !important;
+        }
+        
+        .text-gray-400 {
+            color: #6b7280 !important;
+        }
+        
+        .btn-outline {
+            background-color: transparent !important;
+            border: 1px solid #374151 !important;
+            color: #f8fafc !important;
+        }
+        
+        .btn-outline:hover {
+            background-color: #374151 !important;
+            color: #f8fafc !important;
+        }
+        
+        /* SweetAlert2 Dark Theme Override */
+        .swal2-popup {
+            background-color: #1f2937 !important;
+            color: #f8fafc !important;
+        }
+        
+        .swal2-title {
+            color: #f8fafc !important;
+        }
+        
+        .swal2-content {
+            color: #f8fafc !important;
+        }
+        
+        .swal2-html-container {
+            color: #f8fafc !important;
+        }
+        
+        .swal2-input {
+            background-color: #374151 !important;
+            color: #f8fafc !important;
+            border: 1px solid #4b5563 !important;
+        }
+        
+        .swal2-input:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+        
+        .swal2-textarea {
+            background-color: #374151 !important;
+            color: #f8fafc !important;
+            border: 1px solid #4b5563 !important;
+        }
+        
+        .swal2-textarea:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+        
+        .swal2-select {
+            background-color: #374151 !important;
+            color: #f8fafc !important;
+            border: 1px solid #4b5563 !important;
+        }
+        
+        .swal2-file {
+            background-color: #374151 !important;
+            color: #f8fafc !important;
+            border: 1px solid #4b5563 !important;
+        }
+        
+        .swal2-range {
+            background-color: #374151 !important;
+        }
+        
+        .swal2-range::-webkit-slider-thumb {
+            background-color: #3b82f6 !important;
+        }
+        
+        .swal2-range::-moz-range-thumb {
+            background-color: #3b82f6 !important;
+        }
+        
+        .swal2-range::-ms-thumb {
+            background-color: #3b82f6 !important;
+        }
+        
+        .swal2-range::-webkit-slider-track {
+            background-color: #4b5563 !important;
+        }
+        
+        .swal2-range::-moz-range-track {
+            background-color: #4b5563 !important;
+        }
+        
+        .swal2-range::-ms-track {
+            background-color: #4b5563 !important;
+        }
+        
+        .swal2-actions {
+            gap: 0.5rem !important;
+        }
+        
+        .swal2-confirm {
+            background-color: #3b82f6 !important;
+            color: #ffffff !important;
+            border: none !important;
+        }
+        
+        .swal2-confirm:hover {
+            background-color: #2563eb !important;
+        }
+        
+        .swal2-cancel {
+            background-color: #6b7280 !important;
+            color: #ffffff !important;
+            border: none !important;
+        }
+        
+        .swal2-cancel:hover {
+            background-color: #4b5563 !important;
+        }
+        
+        .swal2-deny {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            border: none !important;
+        }
+        
+        .swal2-deny:hover {
+            background-color: #b91c1c !important;
+        }
+        
+        .swal2-close {
+            color: #9ca3af !important;
+        }
+        
+        .swal2-close:hover {
+            color: #f8fafc !important;
+        }
+        
+        .swal2-timer-progress-bar {
+            background-color: #3b82f6 !important;
+        }
+        
+        .swal2-loader {
+            border-color: #3b82f6 transparent #3b82f6 transparent !important;
+        }
+        
+        /* Notification bell button styles */
+        .notification-bell {
+            position: relative;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-bell:hover {
+            background-color: #f0f0f0;
+            color: #333;
+            transform: scale(1.1);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .notification-bell:hover .notification-badge {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="logo-icon">A</div>
+                    <div class="logo-text">
+                        <h2>Admin Portal</h2>
+                        <p>NexaBid Platform</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-content">
+                <div class="nav-group">
+                    <div class="nav-group-label">Core Monitoring</div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a class="nav-link <%= page === 'dashboard' ? 'active' : '' %>" href="/admin/dashboard">
+                                <i class="nav-icon fas fa-home"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">Verification (Priority)</div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a class="nav-link <%= page === 'verification' ? 'active' : '' %>" href="/admin/verification">
+                                <i class="nav-icon fas fa-check-circle"></i>
+                                <span>Verification Center</span>
+                                <span class="badge" id="verificationBadge">0</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">Marketplace Management</div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a class="nav-link <%= page === 'tenders' ? 'active' : '' %>" href="/admin/tenders">
+                                <i class="nav-icon fas fa-file-alt"></i>
+                                <span>Tender Management</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= page === 'properties' ? 'active' : '' %>" href="/admin/properties">
+                                <i class="nav-icon fas fa-building"></i>
+                                <span>Property Listings</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-label">System Administration</div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a class="nav-link <%= page === 'users' ? 'active' : '' %>" href="/admin/users">
+                                <i class="nav-icon fas fa-users"></i>
+                                <span>User & Access Control</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link <%= page === 'reports' ? 'active' : '' %>" href="/admin/reports">
+                                <i class="nav-icon fas fa-chart-bar"></i>
+                                <span>Financial & Reports</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/settings">
+                            <i class="nav-icon fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="adminLogoutBtn">
+                            <i class="nav-icon fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="top-bar-left">
+                    <span id="currentDate"></span>
+                </div>
+                <div class="top-bar-right">
+                    <button class="notification-bell" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationCount">0</span>
+                    </button>
+                    <div class="user-info">
+                        <div class="user-avatar">A</div>
+                        <div class="user-details">
+                            <h4><%= user?.name || 'Admin User' %></h4>
+                            <p>System Administrator</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <%- body %>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Admin JS -->
+    <script src="/js/admin.js"></script>
+    
+    <!-- Admin Back Navigation Prevention -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Prevent back navigation for admin pages
+            let isHandlingBackNavigation = false;
+            let backNavigationTimeout = null;
+            let lastBackNavigationTime = 0;
+            const BACK_NAVIGATION_COOLDOWN = 500; // 500ms cooldown
+            
+            function preventBackNavigation() {
+                // Add current page to history once to create a buffer
+                history.pushState(null, null, location.href);
+                
+                // Listen for back button
+                window.addEventListener('popstate', function(event) {
+                    const currentTime = Date.now();
+                    
+                    // Rate limiting - prevent too many rapid back button clicks
+                    if (currentTime - lastBackNavigationTime < BACK_NAVIGATION_COOLDOWN) {
+                        history.pushState(null, null, location.href);
+                        return;
+                    }
+                    
+                    lastBackNavigationTime = currentTime;
+                    
+                    // Clear any existing timeout
+                    if (backNavigationTimeout) {
+                        clearTimeout(backNavigationTimeout);
+                    }
+                    
+                    if (isHandlingBackNavigation) {
+                        // Add history entry to prevent further back navigation
+                        history.pushState(null, null, location.href);
+                        return;
+                    }
+                    
+                    isHandlingBackNavigation = true;
+                    
+                    // Debounce the dialog to prevent rapid clicking
+                    backNavigationTimeout = setTimeout(() => {
+                        // Show confirmation dialog
+                        Swal.fire({
+                            title: 'Leave Admin Panel?',
+                            text: 'Are you sure you want to leave the admin panel?',
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#d33',
+                            cancelButtonColor: '#3085d6',
+                            confirmButtonText: 'Yes, leave',
+                            cancelButtonText: 'Stay in Admin',
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            backdrop: true
+                        }).then((result) => {
+                            isHandlingBackNavigation = false;
+                            backNavigationTimeout = null;
+                            
+                            if (result.isConfirmed) {
+                                // User confirmed, redirect to main site
+                                window.location.href = '/';
+                            } else {
+                                // User cancelled, stay in admin - add one history entry
+                                history.pushState(null, null, location.href);
+                            }
+                        }).catch((error) => {
+                            isHandlingBackNavigation = false;
+                            backNavigationTimeout = null;
+                            // Add history entry as fallback
+                            history.pushState(null, null, location.href);
+                        });
+                    }, 100); // 100ms debounce
+                });
+            }
+            
+            // Initialize back navigation prevention
+            preventBackNavigation();
+            
+            // Also prevent browser back button with keyboard
+            document.addEventListener('keydown', function(e) {
+                // Prevent Alt+Left (back button)
+                if (e.altKey && e.keyCode === 37) {
+                    e.preventDefault();
+                    
+                    if (isHandlingBackNavigation) {
+                        return; // Prevent multiple simultaneous dialogs
+                    }
+                    
+                    isHandlingBackNavigation = true;
+                    Swal.fire({
+                        title: 'Leave Admin Panel?',
+                        text: 'Are you sure you want to leave the admin panel?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Yes, leave',
+                        cancelButtonText: 'Stay in Admin',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false
+                    }).then((result) => {
+                        isHandlingBackNavigation = false;
+                        
+                        if (result.isConfirmed) {
+                            window.location.href = '/';
+                        }
+                    });
+                }
+            });
+            
+            // Prevent right-click context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+            
+            // Prevent F5 refresh
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: 'Refresh Admin Panel?',
+                        text: 'Are you sure you want to refresh the admin panel?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, refresh',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.reload();
+                        }
+                    });
+                }
+            });
+            
+            // Universal logout is handled by /js/logout.js
+            
+            // Notification functionality
+            function showNotifications() {
+                
+                // Create notification dropdown
+                const notificationDropdown = document.createElement('div');
+                notificationDropdown.className = 'notification-dropdown';
+                notificationDropdown.innerHTML = `
+                    <div class="notification-header">
+                        <h5>Notifications</h5>
+                        <button class="close-notifications" onclick="closeNotifications()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-info-circle text-info"></i>
+                            </div>
+                            <div class="notification-text">
+                                <h6>System Status</h6>
+                                <p>All systems are running normally</p>
+                                <small>2 minutes ago</small>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-user-plus text-success"></i>
+                            </div>
+                            <div class="notification-text">
+                                <h6>New User Registration</h6>
+                                <p>A new user has registered on the platform</p>
+                                <small>5 minutes ago</small>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation-triangle text-warning"></i>
+                            </div>
+                            <div class="notification-text">
+                                <h6>System Maintenance</h6>
+                                <p>Scheduled maintenance will occur tonight at 2 AM</p>
+                                <small>1 hour ago</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notification-footer">
+                        <button class="btn btn-primary btn-sm">View All Notifications</button>
+                    </div>
+                `;
+                
+                // Add styles for the notification dropdown
+                const style = document.createElement('style');
+                style.textContent = `
+                    .notification-dropdown {
+                        position: absolute;
+                        top: 100%;
+                        right: 0;
+                        width: 350px;
+                        background: white;
+                        border: 1px solid #e0e0e0;
+                        border-radius: 8px;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                        z-index: 1000;
+                        max-height: 400px;
+                        overflow-y: auto;
+                    }
+                    .notification-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        padding: 15px;
+                        border-bottom: 1px solid #e0e0e0;
+                        background: #f8f9fa;
+                    }
+                    .notification-header h5 {
+                        margin: 0;
+                        font-size: 16px;
+                        font-weight: 600;
+                    }
+                    .close-notifications {
+                        background: none;
+                        border: none;
+                        color: #666;
+                        cursor: pointer;
+                        padding: 5px;
+                    }
+                    .notification-content {
+                        max-height: 300px;
+                        overflow-y: auto;
+                    }
+                    .notification-item {
+                        display: flex;
+                        padding: 15px;
+                        border-bottom: 1px solid #f0f0f0;
+                        transition: background-color 0.2s;
+                    }
+                    .notification-item:hover {
+                        background-color: #f8f9fa;
+                    }
+                    .notification-icon {
+                        margin-right: 12px;
+                        font-size: 18px;
+                        width: 24px;
+                        text-align: center;
+                    }
+                    .notification-text h6 {
+                        margin: 0 0 5px 0;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #333;
+                    }
+                    .notification-text p {
+                        margin: 0 0 5px 0;
+                        font-size: 13px;
+                        color: #666;
+                        line-height: 1.4;
+                    }
+                    .notification-text small {
+                        color: #999;
+                        font-size: 11px;
+                    }
+                    .notification-footer {
+                        padding: 15px;
+                        border-top: 1px solid #e0e0e0;
+                        text-align: center;
+                        background: #f8f9fa;
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // Position the dropdown
+                const notificationButton = document.querySelector('.notification-bell');
+                notificationButton.style.position = 'relative';
+                notificationButton.appendChild(notificationDropdown);
+                
+                // Close dropdown when clicking outside
+                setTimeout(() => {
+                    document.addEventListener('click', function closeOnOutsideClick(e) {
+                        if (!notificationButton.contains(e.target)) {
+                            closeNotifications();
+                            document.removeEventListener('click', closeOnOutsideClick);
+                        }
+                    });
+                }, 100);
+            }
+            
+            function closeNotifications() {
+                const dropdown = document.querySelector('.notification-dropdown');
+                if (dropdown) {
+                    dropdown.remove();
+                }
+            }
+        });
+    </script>
+    
+    <!-- Universal Logout Script -->
+    <script src="/js/logout.js"></script>
+</body>
+</html>

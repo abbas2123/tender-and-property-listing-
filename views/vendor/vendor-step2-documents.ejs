@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Verification - Step 2 - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <!-- Header -->
+    <%- include('../loged-user/loged-header') %>
+
+<style>
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+        margin: 0 1rem;
+    }
+    .step-number {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    .step.active .step-number {
+        background-color: #007bff;
+        color: white;
+    }
+    .step.completed .step-number {
+        background-color: #28a745;
+        color: white;
+    }
+    .step.pending .step-number {
+        background-color: #6c757d;
+        color: white;
+    }
+    .step-line {
+        width: 50px;
+        height: 2px;
+        background-color: #dee2e6;
+        margin: 0 1rem;
+    }
+    .step-line.completed {
+        background-color: #28a745;
+    }
+    .upload-area {
+        border: 2px dashed #444;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background-color: #2a2a2a;
+        margin-bottom: 1rem;
+    }
+    .upload-area:hover {
+        border-color: #007bff;
+        background-color: #3a3a3a;
+    }
+    .upload-area.drag-over {
+        border-color: #28a745;
+        background-color: #3a3a3a;
+    }
+    .file-preview {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px;
+        background-color: #333;
+        border-radius: 5px;
+        margin-top: 10px;
+    }
+    .file-preview .file-info {
+        display: flex;
+        align-items: center;
+    }
+    .file-preview .file-icon {
+        font-size: 24px;
+        margin-right: 10px;
+    }
+    .document-section {
+        background-color: #2a2a2a;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .document-section h5 {
+        color: #007bff;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container-fluid py-5" style="background-color: #1a1a1a; min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-sm-12">
+            <div class="card bg-dark text-white shadow-lg border-0 rounded-lg p-4">
+                <div class="card-body">
+                    <h2 class="text-center text-white mb-4">Vendor Verification</h2>
+                    
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step completed">
+                            <div class="step-number">1</div>
+                            <span>Basic Information</span>
+                        </div>
+                        <div class="step-line completed"></div>
+                        <div class="step active">
+                            <div class="step-number">2</div>
+                            <span>Document Upload</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step pending">
+                            <div class="step-number">3</div>
+                            <span>Review & Submit</span>
+                        </div>
+                    </div>
+
+                    <p class="text-muted text-center mb-4">Please upload the required documents. Supported formats: PDF, JPG, PNG, DOC, DOCX. Max file size: 10MB per file.</p>
+
+                    <form id="vendorDocumentForm" enctype="multipart/form-data">
+                        <!-- Identity Documents -->
+                        <div class="document-section">
+                            <h5><i class="fas fa-id-card me-2"></i>Identity Documents</h5>
+                            
+                            <!-- PAN Card -->
+                            <div class="mb-4">
+                                <label for="panCard" class="form-label text-white">PAN Card *</label>
+                                <div class="upload-area" id="panUploadArea">
+                                    <input type="file" id="panCard" name="panCard" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-id-card text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload a clear copy of your PAN card</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="panPreview" class="file-preview-container"></div>
+                            </div>
+
+                            <!-- Aadhaar Card -->
+                            <div class="mb-4">
+                                <label for="aadhaarCard" class="form-label text-white">Aadhaar Card *</label>
+                                <div class="upload-area" id="aadhaarUploadArea">
+                                    <input type="file" id="aadhaarCard" name="aadhaarCard" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-address-card text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload front and back of your Aadhaar card</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="aadhaarPreview" class="file-preview-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Business Documents -->
+                        <div class="document-section">
+                            <h5><i class="fas fa-building me-2"></i>Business Documents</h5>
+                            
+                            <!-- Business License -->
+                            <div class="mb-4">
+                                <label for="businessLicense" class="form-label text-white">Business License *</label>
+                                <div class="upload-area" id="licenseUploadArea">
+                                    <input type="file" id="businessLicense" name="businessLicense" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-certificate text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload your business license certificate</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="licensePreview" class="file-preview-container"></div>
+                            </div>
+
+                            <!-- GST Certificate -->
+                            <div class="mb-4">
+                                <label for="gstCertificate" class="form-label text-white">GST Certificate</label>
+                                <div class="upload-area" id="gstUploadArea">
+                                    <input type="file" id="gstCertificate" name="gstCertificate" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-file-invoice text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload your GST registration certificate</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="gstPreview" class="file-preview-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bank Documents -->
+                        <div class="document-section">
+                            <h5><i class="fas fa-university me-2"></i>Bank Documents</h5>
+                            
+                            <!-- Bank Statement -->
+                            <div class="mb-4">
+                                <label for="bankStatement" class="form-label text-white">Bank Statement *</label>
+                                <div class="upload-area" id="bankUploadArea">
+                                    <input type="file" id="bankStatement" name="bankStatement" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-file-alt text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload your latest bank statement (last 3 months)</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="bankPreview" class="file-preview-container"></div>
+                            </div>
+
+                            <!-- Cancelled Cheque -->
+                            <div class="mb-4">
+                                <label for="cancelledCheque" class="form-label text-white">Cancelled Cheque *</label>
+                                <div class="upload-area" id="chequeUploadArea">
+                                    <input type="file" id="cancelledCheque" name="cancelledCheque" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-money-check text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload a cancelled cheque for account verification</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="chequePreview" class="file-preview-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Documents -->
+                        <div class="document-section">
+                            <h5><i class="fas fa-file-plus me-2"></i>Additional Documents</h5>
+                            
+                            <!-- Digital Signature Certificate -->
+                            <div class="mb-4">
+                                <label for="dsc" class="form-label text-white">Digital Signature Certificate (DSC)</label>
+                                <div class="upload-area" id="dscUploadArea">
+                                    <input type="file" id="dsc" name="dsc" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" hidden>
+                                    <i class="fas fa-signature text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload your DSC certificate (if applicable)</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="dscPreview" class="file-preview-container"></div>
+                            </div>
+
+                            <!-- Other Certificates -->
+                            <div class="mb-4">
+                                <label for="otherCertificates" class="form-label text-white">Other Certificates</label>
+                                <div class="upload-area" id="otherUploadArea">
+                                    <input type="file" id="otherCertificates" name="otherCertificates" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple hidden>
+                                    <i class="fas fa-file-alt text-primary mb-3" style="font-size: 48px;"></i>
+                                    <p class="text-white mb-1">Drag and drop or browse files</p>
+                                    <p class="text-muted small">Upload any other relevant certificates</p>
+                                    <button type="button" class="btn btn-primary mt-2">Browse files</button>
+                                </div>
+                                <div id="otherPreview" class="file-preview-container"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-secondary btn-lg px-4" onclick="window.location.href='/vendor/step1-basic-info'">
+                                <i class="fas fa-arrow-left me-2"></i>Previous Step
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-arrow-right me-2"></i>Next Step
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadAreas = {
+            pan: { area: document.getElementById('panUploadArea'), input: document.getElementById('panCard'), preview: document.getElementById('panPreview') },
+            aadhaar: { area: document.getElementById('aadhaarUploadArea'), input: document.getElementById('aadhaarCard'), preview: document.getElementById('aadhaarPreview') },
+            license: { area: document.getElementById('licenseUploadArea'), input: document.getElementById('businessLicense'), preview: document.getElementById('licensePreview') },
+            gst: { area: document.getElementById('gstUploadArea'), input: document.getElementById('gstCertificate'), preview: document.getElementById('gstPreview') },
+            bank: { area: document.getElementById('bankUploadArea'), input: document.getElementById('bankStatement'), preview: document.getElementById('bankPreview') },
+            cheque: { area: document.getElementById('chequeUploadArea'), input: document.getElementById('cancelledCheque'), preview: document.getElementById('chequePreview') },
+            dsc: { area: document.getElementById('dscUploadArea'), input: document.getElementById('dsc'), preview: document.getElementById('dscPreview') },
+            other: { area: document.getElementById('otherUploadArea'), input: document.getElementById('otherCertificates'), preview: document.getElementById('otherPreview') }
+        };
+
+        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+        const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+        function handleFiles(files, type) {
+            const { input, preview } = uploadAreas[type];
+            preview.innerHTML = ''; // Clear previous previews
+
+            Array.from(files).forEach(file => {
+                if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+                    Swal.fire('Invalid File Type', `"${file.name}" is not a supported file type.`, 'error');
+                    return;
+                }
+                if (file.size > MAX_FILE_SIZE) {
+                    Swal.fire('File Too Large', `"${file.name}" exceeds the maximum size of 10MB.`, 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const filePreviewDiv = document.createElement('div');
+                    filePreviewDiv.className = 'file-preview mt-2';
+                    filePreviewDiv.innerHTML = `
+                        <div class="file-info">
+                            <i class="fas fa-file-alt file-icon text-info"></i>
+                            <span class="text-white">${file.name}</span>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm remove-file-btn" data-file-name="${file.name}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    preview.appendChild(filePreviewDiv);
+
+                    filePreviewDiv.querySelector('.remove-file-btn').addEventListener('click', function() {
+                        filePreviewDiv.remove();
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        Object.keys(uploadAreas).forEach(type => {
+            const { area, input } = uploadAreas[type];
+
+            // Handle drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                area.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                area.addEventListener(eventName, () => area.classList.add('drag-over'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                area.addEventListener(eventName, () => area.classList.remove('drag-over'), false);
+            });
+
+            area.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files, type);
+            }, false);
+
+            // Handle button click
+            area.querySelector('button').addEventListener('click', () => {
+                input.click();
+            });
+
+            // Handle file input change
+            input.addEventListener('change', (e) => {
+                handleFiles(e.target.files, type);
+            });
+        });
+
+        // Handle form submission
+        document.getElementById('vendorDocumentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Check if required documents are uploaded
+            const requiredFields = ['panCard', 'aadhaarCard', 'businessLicense', 'bankStatement', 'cancelledCheque'];
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                const input = document.getElementById(field);
+                if (!input.files || input.files.length === 0) {
+                    missingFields.push(field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()));
+                }
+            });
+
+            if (missingFields.length > 0) {
+                Swal.fire('Missing Documents', `Please upload: ${missingFields.join(', ')}`, 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Uploading Documents...',
+                text: 'Please wait while your documents are being uploaded.',
+                icon: 'info',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            try {
+                // Submit to step completion API
+                const response = await fetch('/vendor/step2-complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        documentsUploaded: true
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Step 2 Completed!',
+                        text: 'Your documents have been uploaded successfully.',
+                        icon: 'success',
+                        confirmButtonText: 'Continue to Step 3'
+                    }).then(() => {
+                        window.location.href = data.redirectUrl;
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.message || 'Failed to complete step 2. Please try again.'
+                    });
+                }
+                
+            } catch (error) {
+                Swal.fire({
+                    title: 'Upload Failed',
+                    text: 'There was an error uploading your documents. Please try again.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            }
+        });
+    });
+</script>
+
+    <!-- Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

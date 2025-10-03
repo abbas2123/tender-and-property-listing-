@@ -1,0 +1,74 @@
+<!-- Logged User Header -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary">
+    <div class="container-fluid">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="/dashboard">
+            <div class="logo-icon me-2">
+                <svg width="30" height="30" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g clip-path="url(#clip0_17_639)">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M8 1.33333H14V5.77777V10.2222H8V14.6667H2V10.2222V5.77777H8V1.33333Z" fill="white"/>
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_17_639">
+                            <rect width="16" height="16" fill="white"/>
+                        </clipPath>
+                    </defs>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="fw-bold text-white">NexaBid</span>
+                <div class="logo-underline"></div>
+            </div>
+        </a>
+
+        <!-- Navigation Links -->
+        <div class="navbar-nav me-auto">
+            <a class="nav-link active" href="/dashboard">Home</a>
+            <a class="nav-link" href="/tenders">Tenders</a>
+            <a class="nav-link" href="/properties">Properties</a>
+            <a class="nav-link" href="/contact">Contact Us</a>
+        </div>
+
+        <!-- Search and User Actions -->
+        <div class="d-flex align-items-center">
+            <!-- Search Bar -->
+            <div class="search-container me-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-dark border-secondary">
+                        <i class="fas fa-search text-white-50"></i>
+                    </span>
+                    <input type="text" class="form-control bg-dark border-secondary text-white" placeholder="Search" id="searchInput">
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <button class="btn btn-outline-secondary me-3 position-relative" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    3
+                    <span class="visually-hidden">unread notifications</span>
+                </span>
+            </button>
+
+            <!-- User Profile -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                    <% if (user && user.profilePhoto) { %>
+                        <img src="<%= user.profilePhoto %>" alt="User" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
+                    <% } else { %>
+                        <img src="https://placehold.co/32x32/007bff/ffffff?text=<%= (user && user.name) || (user && user.email ? user.email.split('@')[0] : 'U') || 'U' %>" alt="User" class="rounded-circle me-2" width="32" height="32">
+                    <% } %>
+                    <span class="d-none d-md-inline"><%= (user && user.name) || (user && user.email ? user.email.split('@')[0] : 'User') || 'User' %></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/dashboard/account"><i class="fas fa-user-cog me-2"></i>Profile Settings</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Universal Logout Script -->
+<script src="/js/logout.js"></script>

@@ -1,0 +1,349 @@
+<%- include('admin-layout', { 
+    title: 'User Management - NexaBid Admin',
+    page: 'users',
+    body: `
+    <style>
+        /* Ensure text visibility */
+        body {
+            color: #f8fafc !important;
+            background-color: #0a0a0f !important;
+        }
+        
+        .card {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
+            border: 1px solid #374151 !important;
+        }
+        
+        .table {
+            color: #f8fafc !important;
+        }
+        
+        .table th {
+            background-color: #374151 !important;
+            color: #f8fafc !important;
+        }
+        
+        .table td {
+            color: #f8fafc !important;
+        }
+        
+        .form-input {
+            background-color: #1f2937 !important;
+            color: #f8fafc !important;
+            border: 1px solid #374151 !important;
+        }
+        
+        .form-label {
+            color: #f8fafc !important;
+        }
+        
+        .btn {
+            color: white !important;
+        }
+        
+        .btn-primary {
+            background-color: #3b82f6 !important;
+        }
+        
+        .btn-secondary {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+        }
+        
+        .btn-danger {
+            background-color: #ef4444 !important;
+        }
+        
+        .btn-success {
+            background-color: #10b981 !important;
+        }
+        
+        .badge {
+            color: white !important;
+        }
+        
+        .status-badge {
+            color: white !important;
+        }
+        
+        .page-title h1 {
+            color: #f8fafc !important;
+        }
+        
+        .page-description {
+            color: #9ca3af !important;
+        }
+        
+        .card-title {
+            color: #f8fafc !important;
+        }
+        
+        .card-description {
+            color: #9ca3af !important;
+        }
+        
+        .tab-button {
+            color: #9ca3af !important;
+        }
+        
+        .tab-button.active {
+            color: #3b82f6 !important;
+        }
+        
+        .modal-content {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
+        }
+        
+        .modal-content h2 {
+            color: #f8fafc !important;
+        }
+        
+        .modal-content p {
+            color: #9ca3af !important;
+        }
+    </style>
+    <!-- User Management Section -->
+    <section class="page-section active" id="users">
+        <div class="page-header">
+            <div class="flex justify-between items-start">
+                <div class="page-title">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h1>User & Access Control</h1>
+                        <p class="page-description">Manage user roles, permissions, and vendor licenses</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateUserModal()">
+                    <i class="fas fa-plus"></i> Create New User
+                </button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab-list">
+                <button class="tab-button active" data-tab="all-users">All Users (<span id="totalUsers">0</span>)</button>
+                <button class="tab-button" data-tab="verified-vendors">Verified Vendors (<span id="verifiedCount">0</span>)</button>
+                <button class="tab-button" data-tab="expiring-licenses">Expiring Licenses (<span id="expiringCount">0</span>)</button>
+            </div>
+
+            <div class="tab-content active" id="all-users">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="card-title">User Management</h3>
+                                <p class="card-description">Monitor and manage all platform users</p>
+                            </div>
+                            <div class="flex gap-4">
+                                <select class="form-input" id="roleFilter" style="width: 150px;">
+                                    <option value="">All Roles</option>
+                                    <option value="user">Users</option>
+                                    <option value="vendor">Vendors</option>
+                                    <option value="admin">Admins</option>
+                                </select>
+                                <input type="text" class="form-input" id="userSearch" placeholder="Search users..." style="width: 300px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Name & Contact</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Verification</th>
+                                    <th>License Expiry</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="verified-vendors">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Verified Vendors</h3>
+                        <p class="card-description">Vendors with completed verification</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Vendor ID</th>
+                                    <th>Business Name</th>
+                                    <th>Contact</th>
+                                    <th>Verification Date</th>
+                                    <th>License Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="verifiedVendorsTableBody">
+                                <!-- Verified vendors will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="expiring-licenses">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Expiring Licenses</h3>
+                        <p class="card-description">Vendors with licenses expiring within 30 days</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Vendor ID</th>
+                                    <th>Business Name</th>
+                                    <th>License Type</th>
+                                    <th>Expiry Date</th>
+                                    <th>Days Remaining</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expiringLicensesTableBody">
+                                <!-- Expiring licenses will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Create User Modal -->
+    <div class="modal" id="createUserModal">
+        <div class="modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h2>Create New User</h2>
+                    <p style="color: var(--muted-foreground);">Add a new user to the platform</p>
+                </div>
+                <button onclick="closeModal('createUserModal')" style="background: none; border: none; color: var(--muted-foreground); cursor: pointer; font-size: 1.5rem;">×</button>
+            </div>
+            
+            <form id="createUserForm">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">First Name *</label>
+                        <input type="text" class="form-input" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name *</label>
+                        <input type="text" class="form-input" name="lastName" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <input type="email" class="form-input" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" name="phone">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Role *</label>
+                    <select class="form-input" name="role" required>
+                        <option value="">Select Role</option>
+                        <option value="user">User</option>
+                        <option value="vendor">Vendor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password *</label>
+                    <input type="password" class="form-input" name="password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Confirm Password *</label>
+                    <input type="password" class="form-input" name="confirmPassword" required>
+                </div>
+                
+                <div class="flex gap-4 mt-4">
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('createUserModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal" id="editUserModal">
+        <div class="modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h2>Edit User</h2>
+                    <p style="color: var(--muted-foreground);">Update user information</p>
+                </div>
+                <button onclick="closeModal('editUserModal')" style="background: none; border: none; color: var(--muted-foreground); cursor: pointer; font-size: 1.5rem;">×</button>
+            </div>
+            
+            <form id="editUserForm">
+                <input type="hidden" name="userId" id="editUserId">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">First Name *</label>
+                        <input type="text" class="form-input" name="firstName" id="editFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name *</label>
+                        <input type="text" class="form-input" name="lastName" id="editLastName" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <input type="email" class="form-input" name="email" id="editEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" name="phone" id="editPhone">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Role *</label>
+                    <select class="form-input" name="role" id="editRole" required>
+                        <option value="user">User</option>
+                        <option value="vendor">Vendor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-input" name="status" id="editStatus">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="blocked">Blocked</option>
+                    </select>
+                </div>
+                
+                <div class="flex gap-4 mt-4">
+                    <button type="submit" class="btn btn-primary">Update User</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editUserModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    `
+}) %>
+
+<script src="/js/admin-users.js?v=<%= Date.now() %>&r=<%= Math.random() %>"></script>

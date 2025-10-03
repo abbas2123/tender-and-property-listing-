@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, private">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Last-Modified" content="<%= new Date().toUTCString() %>">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Browse Properties - NexaBid</title>
+    
+    <!-- Template Query Debug -->
+    <script>
+        console.log('SERVER_QUERY (in template):', <%- JSON.stringify(query || {}) %>);
+    </script>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .property-card {
+            background-color: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 15px;
+            padding: 0;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: #007bff;
+        }
+        
+        .property-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .property-content {
+            padding: 20px;
+        }
+        
+        .property-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .property-location {
+            color: #007bff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .property-details {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+        
+        .property-price {
+            color: #28a745;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .property-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        
+        .status-listed {
+            background-color: #28a745;
+            color: #ffffff;
+        }
+        
+        .status-sold {
+            background-color: #dc3545;
+            color: #ffffff;
+        }
+        
+        .status-draft {
+            background-color: #ffc107;
+            color: #000000;
+        }
+        
+        
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-bottom: 40px;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-input {
+            background-color: #2d2d2d;
+            border: 1px solid #404040;
+            color: #ffffff;
+            border-radius: 25px;
+            padding: 10px 20px 10px 45px;
+            width: 300px;
+        }
+        
+        .search-input:focus {
+            background-color: #2d2d2d;
+            border-color: #007bff;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        .btn-outline-secondary {
+            border-color: #404040;
+            color: #ffffff;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #404040;
+            border-color: #404040;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <!-- Include Logged User Header -->
+    <%- include('../loged-user/loged-header') %>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="hero-title">Browse Properties</h1>
+                    <p class="hero-subtitle">Discover your dream home from our curated collection of premium properties.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="stateFilter" name="state">
+                        <option value="all" <%= !query.state || query.state === "all" ? "selected" : "" %>>All States</option>
+                        <option value="Kerala" <%= query.state === "Kerala" ? "selected" : "" %>>Kerala</option>
+                        <option value="Maharashtra" <%= query.state === "Maharashtra" ? "selected" : "" %>>Maharashtra</option>
+                        <option value="Karnataka" <%= query.state === "Karnataka" ? "selected" : "" %>>Karnataka</option>
+                        <option value="Tamil Nadu" <%= query.state === "Tamil Nadu" ? "selected" : "" %>>Tamil Nadu</option>
+                        <option value="Delhi" <%= query.state === "Delhi" ? "selected" : "" %>>Delhi</option>
+                        <option value="Gujarat" <%= query.state === "Gujarat" ? "selected" : "" %>>Gujarat</option>
+                        <option value="Rajasthan" <%= query.state === "Rajasthan" ? "selected" : "" %>>Rajasthan</option>
+                        <option value="Uttar Pradesh" <%= query.state === "Uttar Pradesh" ? "selected" : "" %>>Uttar Pradesh</option>
+                        <option value="West Bengal" <%= query.state === "West Bengal" ? "selected" : "" %>>West Bengal</option>
+                        <option value="Andhra Pradesh" <%= query.state === "Andhra Pradesh" ? "selected" : "" %>>Andhra Pradesh</option>
+                        <option value="Telangana" <%= query.state === "Telangana" ? "selected" : "" %>>Telangana</option>
+                        <option value="Haryana" <%= query.state === "Haryana" ? "selected" : "" %>>Haryana</option>
+                        <option value="Punjab" <%= query.state === "Punjab" ? "selected" : "" %>>Punjab</option>
+                        <option value="Madhya Pradesh" <%= query.state === "Madhya Pradesh" ? "selected" : "" %>>Madhya Pradesh</option>
+                        <option value="Bihar" <%= query.state === "Bihar" ? "selected" : "" %>>Bihar</option>
+                        <option value="Odisha" <%= query.state === "Odisha" ? "selected" : "" %>>Odisha</option>
+                        <option value="Assam" <%= query.state === "Assam" ? "selected" : "" %>>Assam</option>
+                        <option value="Jharkhand" <%= query.state === "Jharkhand" ? "selected" : "" %>>Jharkhand</option>
+                        <option value="Chhattisgarh" <%= query.state === "Chhattisgarh" ? "selected" : "" %>>Chhattisgarh</option>
+                        <option value="Himachal Pradesh" <%= query.state === "Himachal Pradesh" ? "selected" : "" %>>Himachal Pradesh</option>
+                        <option value="Uttarakhand" <%= query.state === "Uttarakhand" ? "selected" : "" %>>Uttarakhand</option>
+                        <option value="Goa" <%= query.state === "Goa" ? "selected" : "" %>>Goa</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="typeFilter" name="type">
+                        <option value="all" <%= !query.type || query.type === "all" ? "selected" : "" %>>All Types</option>
+                        <option value="apartment" <%= query.type === "apartment" ? "selected" : "" %>>Apartment</option>
+                        <option value="house" <%= query.type === "house" ? "selected" : "" %>>House</option>
+                        <option value="villa" <%= query.type === "villa" ? "selected" : "" %>>Villa</option>
+                        <option value="condo" <%= query.type === "condo" ? "selected" : "" %>>Condo</option>
+                        <option value="townhouse" <%= query.type === "townhouse" ? "selected" : "" %>>Townhouse</option>
+                        <option value="studio" <%= query.type === "studio" ? "selected" : "" %>>Studio</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="statusFilter" name="status">
+                        <option value="all" <%= !query.status || query.status === "all" ? "selected" : "" %>>All Status</option>
+                        <option value="listed" <%= query.status === "listed" ? "selected" : "" %>>Listed</option>
+                        <option value="reserved" <%= query.status === "reserved" ? "selected" : "" %>>Reserved</option>
+                        <option value="sold" <%= query.status === "sold" ? "selected" : "" %>>Sold</option>
+                        <option value="withdrawn" <%= query.status === "withdrawn" ? "selected" : "" %>>Withdrawn</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <input type="number" class="form-control" id="minPrice" placeholder="Min Price" min="0" value="<%= query.minPrice || '' %>">
+                        </div>
+                        <div class="col-6">
+                            <input type="number" class="form-control" id="maxPrice" placeholder="Max Price" min="0" value="<%= query.maxPrice || '' %>">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Complete Filter System -->
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log('🚀 Complete filter system loaded');
+                
+                // Get all filter elements
+                const stateFilter = document.getElementById('stateFilter');
+                const typeFilter = document.getElementById('typeFilter');
+                const statusFilter = document.getElementById('statusFilter');
+                const minPrice = document.getElementById('minPrice');
+                const maxPrice = document.getElementById('maxPrice');
+                
+                console.log('📋 Found elements:', {
+                    stateFilter: !!stateFilter,
+                    typeFilter: !!typeFilter,
+                    statusFilter: !!statusFilter,
+                    minPrice: !!minPrice,
+                    maxPrice: !!maxPrice
+                });
+
+                function applyFilters() {
+                    console.log('🔧 Applying all filters...');
+                    
+                    const params = new URLSearchParams(window.location.search);
+                    
+                    // State filter
+                    const state = stateFilter?.value || '';
+                    if (!state || state === 'all') {
+                        params.delete('state');
+                    } else {
+                        params.set('state', state);
+                    }
+                    
+                    // Type filter
+                    const type = typeFilter?.value || '';
+                    if (!type || type === 'all') {
+                        params.delete('type');
+                    } else {
+                        params.set('type', type);
+                    }
+                    
+                    // Status filter
+                    const status = statusFilter?.value || '';
+                    if (!status || status === 'all') {
+                        params.delete('status');
+                    } else {
+                        params.set('status', status);
+                    }
+                    
+                    // Price filters
+                    const min = minPrice?.value || '';
+                    const max = maxPrice?.value || '';
+                    if (min) params.set('minPrice', min);
+                    else params.delete('minPrice');
+                    if (max) params.set('maxPrice', max);
+                    else params.delete('maxPrice');
+                    
+                    const url = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+                    console.log('🔗 Redirecting to:', url);
+                    window.location.href = url;
+                }
+
+                // Attach event listeners to all filters
+                if (stateFilter) {
+                    stateFilter.addEventListener('change', () => {
+                        console.log('✅ State changed:', stateFilter.value);
+                        applyFilters();
+                    });
+                }
+                
+                if (typeFilter) {
+                    typeFilter.addEventListener('change', () => {
+                        console.log('✅ Type changed:', typeFilter.value);
+                        applyFilters();
+                    });
+                }
+                
+                if (statusFilter) {
+                    statusFilter.addEventListener('change', () => {
+                        console.log('✅ Status changed:', statusFilter.value);
+                        applyFilters();
+                    });
+                }
+                
+                // Price inputs with debounce
+                let debounceTimer;
+                if (minPrice) {
+                    minPrice.addEventListener('input', () => {
+                        clearTimeout(debounceTimer);
+                        debounceTimer = setTimeout(() => {
+                            console.log('✅ Min price changed:', minPrice.value);
+                            applyFilters();
+                        }, 500);
+                    });
+                }
+                
+                if (maxPrice) {
+                    maxPrice.addEventListener('input', () => {
+                        clearTimeout(debounceTimer);
+                        debounceTimer = setTimeout(() => {
+                            console.log('✅ Max price changed:', maxPrice.value);
+                            applyFilters();
+                        }, 500);
+                    });
+                }
+            });
+        </script>
+
+        <!-- Properties Section -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="section-title mb-0">Available Properties</h2>
+                    <div class="view-toggle">
+                        <button class="btn btn-sm btn-outline-secondary active" id="gridViewBtn">
+                            <i class="fas fa-th me-1"></i>Grid
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="listViewBtn">
+                            <i class="fas fa-list me-1"></i>List
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Properties Grid -->
+                <div class="row properties-grid" id="propertiesGrid">
+            <% if (properties && properties.length > 0) { %>
+                <% properties.forEach(function(property, index) { %>
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-4">
+                        <div class="property-card" data-property-id="<%= property._id %>">
+                            <img src="<%= property.media && property.media.length > 0 ? property.media[0] : 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop' %>" 
+                                 alt="<%= property.title %>" class="property-image">
+                            <div class="property-content">
+                                <h3 class="property-title"><%= property.title %></h3>
+                                <p class="property-location">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    <%= property.location ? property.location.district + ', ' + property.location.state : 'Location not specified' %>
+                                </p>
+                                <p class="property-details">
+                                    <%= property.type ? property.type.charAt(0).toUpperCase() + property.type.slice(1) : 'Property' %> | 
+                                    <%= property.location ? property.location.district + ', ' + property.location.state : 'Location not specified' %>
+                                </p>
+                                <div class="property-price">
+                                    ₹<%= property.basePrice ? (property.basePrice / 100000).toFixed(1) + 'L' : 'Price on request' %>
+                                </div>
+                                <span class="property-status status-<%= property.status %>"><%= property.status %></span>
+                            </div>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-home fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Properties Available</h4>
+                        <p class="text-muted">Check back later for new property listings!</p>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Load More Button -->
+        <% if (properties && properties.length > 0 && pagination && pagination.hasNext) { %>
+            <div class="row">
+                <div class="col-12 text-center mt-5" id="properties-load-more-container">
+                    <button id="properties-load-more-btn" class="btn btn-primary btn-lg px-5" data-page="<%= pagination.nextPage %>">
+                        <span class="btn-text">Load More Properties</span>
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Logged User Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom Map Styles -->
+    <style>
+        .property-marker-pin {
+            background: #007bff;
+            color: white;
+            border-radius: 50% 50% 50% 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transform: rotate(-45deg);
+        }
+        
+        .property-marker-pin i {
+            transform: rotate(45deg);
+        }
+        
+        .property-popup {
+            min-width: 200px;
+        }
+        
+        .property-popup h6 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .property-popup p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .list-view .col-lg-2 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        
+        .list-view .property-card {
+            display: flex;
+            flex-direction: row;
+            height: auto;
+        }
+        
+        .list-view .property-image {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .list-view .property-content {
+            flex: 1;
+            padding: 15px;
+        }
+        
+        
+        /* Fullscreen map styles */
+        .map-fullscreen {
+            overflow: hidden;
+        }
+        
+        .map-fullscreen .map-filter-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            background: white;
+            border-radius: 0;
+            padding: 20px;
+        }
+        
+        .map-fullscreen .map-filter-wrapper {
+            height: calc(100vh - 40px);
+        }
+        
+        .map-fullscreen #mapFilter {
+            height: calc(100vh - 100px) !important;
+            width: 100% !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+        
+        .map-fullscreen .map-controls {
+            top: 20px;
+            right: 20px;
+        }
+        
+        .map-fullscreen .map-controls .btn {
+            background: white;
+            border: 1px solid #ddd;
+        }
+        
+        .view-toggle .btn {
+            margin-left: 5px;
+        }
+        
+        .view-toggle .btn.active {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Load More Functionality -->
+    <script src="/js/load-more.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Functions are now globally available
+        
+        // Fallback: Re-attach event listeners after a delay (development only)
+        if (process.env.NODE_ENV !== 'production') {
+            setTimeout(() => {
+                setupFilterEventListeners();
+            }, 1000);
+        }
+        
+        // Toggle map fullscreen (Global function)
+        function toggleMapFullscreen() {
+            try {
+                const mapContainer = document.getElementById('mapFilter');
+                if (!mapContainer) {
+                    console.error('Map container not found');
+                    return;
+                }
+                
+                const isFullscreen = mapContainer.classList.contains('fullscreen');
+
+                if (isFullscreen) {
+                    // Exit fullscreen
+                    mapContainer.classList.remove('fullscreen');
+                    mapContainer.style.cssText = 'height: 200px; width: 100%; border-radius: 8px; border: 2px solid #e9ecef;';
+                    document.body.classList.remove('map-fullscreen');
+                } else {
+                    // Enter fullscreen
+                    mapContainer.classList.add('fullscreen');
+                    mapContainer.style.cssText = 'height: 80vh; width: 100vw; position: fixed; top: 0; left: 0; z-index: 9999; border-radius: 0; border: none;';
+                    document.body.classList.add('map-fullscreen');
+                }
+
+                // Resize map after style change
+                setTimeout(() => {
+                    if (typeof mapFilter !== 'undefined') {
+                        mapFilter.invalidateSize();
+                    }
+                }, 100);
+            } catch (error) {
+                console.error('Error toggling map fullscreen:', error);
+            }
+        }
+        
+        // Add property markers to map filter
+        function addPropertyMarkers() {
+            // Clear existing markers
+            propertyMarkers.forEach(marker => mapFilter.removeLayer(marker));
+            propertyMarkers = [];
+            
+            // Get properties from the page
+            const propertyCards = document.querySelectorAll('.property-card');
+            propertyCards.forEach(card => {
+                const propertyId = card.getAttribute('data-property-id');
+                const title = card.querySelector('.property-title').textContent;
+                const location = card.querySelector('.property-location').textContent;
+                const price = card.querySelector('.property-price').textContent;
+                
+                // Generate random coordinates for demo (in real app, use actual coordinates)
+                const lat = 20.5937 + (Math.random() - 0.5) * 10;
+                const lng = 78.9629 + (Math.random() - 0.5) * 10;
+                
+                // Create custom icon
+                const propertyIcon = L.divIcon({
+                    className: 'property-marker',
+                    html: '<div class="property-marker-pin"><i class="fas fa-home"></i></div>',
+                    iconSize: [25, 25],
+                    iconAnchor: [12, 25]
+                });
+                
+                // Add marker
+                const marker = L.marker([lat, lng], { icon: propertyIcon })
+                    .addTo(mapFilter)
+                    .bindPopup(`
+                        <div class="property-popup">
+                            <h6>${title}</h6>
+                            <p class="mb-1"><i class="fas fa-map-marker-alt"></i> ${location}</p>
+                            <p class="mb-1"><strong>${price}</strong></p>
+                            <button class="btn btn-sm btn-primary" onclick="scrollToProperty('${propertyId}')">
+                                View Details
+                            </button>
+                        </div>
+                    `);
+                
+                propertyMarkers.push(marker);
+            });
+        }
+        
+        // Update properties based on map filter bounds (with debounce)
+        function updatePropertiesFromMapBounds() {
+            // Clear existing timeout
+            if (mapUpdateTimeout) {
+                clearTimeout(mapUpdateTimeout);
+            }
+            
+            // Debounce the API call to prevent too many requests
+            mapUpdateTimeout = setTimeout(() => {
+                const bounds = mapFilter.getBounds();
+                const center = mapFilter.getCenter();
+                
+                // Store current bounds for filtering
+                currentBounds = bounds;
+                
+                // Get other filter values
+                const priceFilter = document.getElementById('priceFilter').value;
+                const typeFilter = document.getElementById('typeFilter').value;
+                const bedroomsFilter = document.getElementById('bedroomsFilter').value;
+                const amenitiesFilter = document.getElementById('amenitiesFilter').value;
+                
+                // Send bounds to backend API
+                fetchPropertiesByBounds(bounds, {
+                    price: priceFilter,
+                    type: typeFilter,
+                    bedrooms: bedroomsFilter,
+                    amenities: amenitiesFilter
+                });
+                
+                console.log('Map filter bounds:', bounds);
+                console.log('Map filter center:', center);
+            }, 500); // Wait 500ms after user stops moving the map
+        }
+        
+        // Fetch properties from backend based on map bounds
+        async function fetchPropertiesByBounds(bounds, filters) {
+            // Show loading indicator
+            showLoadingIndicator();
+            
+            try {
+                const response = await fetch('/properties/api/by-bounds', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        northEast: bounds.getNorthEast(),
+                        southWest: bounds.getSouthWest(),
+                        ...filters
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    updatePropertyGrid(data.properties);
+                    updateResultsCount(data.count);
+                } else {
+                    console.error('Error fetching properties:', data.error);
+                    showError('Failed to load properties');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error. Please try again.');
+            } finally {
+                hideLoadingIndicator();
+            }
+        }
+        
+        // Show loading indicator
+        function showLoadingIndicator() {
+            const grid = document.getElementById('propertiesGrid');
+            const loadingHtml = `
+                <div class="col-12 text-center py-5" id="loadingIndicator">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Searching properties in this area...</p>
+                </div>
+            `;
+            grid.innerHTML = loadingHtml;
+        }
+        
+        // Hide loading indicator
+        function hideLoadingIndicator() {
+            const loadingElement = document.getElementById('loadingIndicator');
+            if (loadingElement) {
+                loadingElement.remove();
+            }
+        }
+        
+        // Update property grid with new properties
+        function updatePropertyGrid(properties) {
+            const grid = document.getElementById('propertiesGrid');
+            
+            if (properties.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No properties found in this area</h4>
+                        <p class="text-muted">Try adjusting the map or filters</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Clear existing properties
+            grid.innerHTML = '';
+            
+            // Add new properties
+            properties.forEach(property => {
+                const propertyCard = createPropertyCard(property);
+                grid.appendChild(propertyCard);
+            });
+        }
+        
+        // Create property card HTML
+        function createPropertyCard(property) {
+            const col = document.createElement('div');
+            col.className = 'col-lg-2 col-md-4 col-sm-6 mb-4';
+            
+            const price = property.basePrice ? `₹${(property.basePrice / 100000).toFixed(1)}L` : 'Price on request';
+            const location = property.location ? `${property.location.district}, ${property.location.state}` : 'Location not specified';
+            const details = `${property.bedrooms || 'N/A'}BHK | ${property.bathrooms || 'N/A'} Bath | ${property.area ? property.area + ' sqft' : 'Area not specified'}`;
+            const image = property.media && property.media.length > 0 ? property.media[0] : 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop';
+            
+            col.innerHTML = `
+                <div class="property-card" data-property-id="${property._id}">
+                    <img src="${image}" alt="${property.title}" class="property-image">
+                    <div class="property-content">
+                        <h3 class="property-title">${property.title}</h3>
+                        <p class="property-location">
+                            <i class="fas fa-map-marker-alt me-1"></i>
+                            ${location}
+                        </p>
+                        <p class="property-details">${details}</p>
+                        <div class="property-price">${price}</div>
+                        <span class="property-status ${property.status === 'listed' ? 'status-listed' : 'status-pending'}">${property.status}</span>
+                    </div>
+                </div>
+            `;
+            
+            return col;
+        }
+        
+        // Update results count display
+        function updateResultsCount(count) {
+            let countElement = document.getElementById('resultsCount');
+            if (!countElement) {
+                countElement = document.createElement('div');
+                countElement.id = 'resultsCount';
+                countElement.className = 'alert alert-info mt-3';
+                document.querySelector('.properties-grid').parentNode.insertBefore(countElement, document.querySelector('.properties-grid'));
+            }
+            countElement.innerHTML = `<i class="fas fa-info-circle me-2"></i>Showing ${count} properties in this area`;
+        }
+        
+        // Show error message
+        function showError(message) {
+            const grid = document.getElementById('propertiesGrid');
+            grid.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h4 class="text-warning">Oops! Something went wrong</h4>
+                    <p class="text-muted">${message}</p>
+                    <button class="btn btn-outline-primary" onclick="location.reload()">
+                        <i class="fas fa-refresh me-2"></i>Try Again
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Scroll to property when marker is clicked
+        function scrollToProperty(propertyId) {
+            const propertyCard = document.querySelector(`[data-property-id="${propertyId}"]`);
+            if (propertyCard) {
+                propertyCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                propertyCard.style.border = '2px solid #007bff';
+                setTimeout(() => {
+                    propertyCard.style.border = '';
+                }, 2000);
+            }
+        }
+        
+        // Reset map view
+        document.getElementById('resetMapBtn').addEventListener('click', function() {
+            map.setView([10.8505, 76.2711], 8);
+            addPropertyMarkers();
+        });
+        
+        // View toggle functionality
+        document.getElementById('gridViewBtn').addEventListener('click', function() {
+            document.getElementById('gridViewBtn').classList.add('active');
+            document.getElementById('listViewBtn').classList.remove('active');
+            document.getElementById('propertiesGrid').classList.remove('list-view');
+        });
+        
+        document.getElementById('listViewBtn').addEventListener('click', function() {
+            document.getElementById('listViewBtn').classList.add('active');
+            document.getElementById('gridViewBtn').classList.remove('active');
+            document.getElementById('propertiesGrid').classList.add('list-view');
+        });
+        
+        // Basic functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Property card click functionality
+            const propertyCards = document.querySelectorAll('.property-card');
+            propertyCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on save button
+                    if (!e.target.closest('.save-btn')) {
+                        const propertyId = this.dataset.propertyId;
+                        // Navigate to property details
+                        window.location.href = `/properties/${propertyId}`;
+                    }
+                });
+            });
+        });
+        
+        
+        
+        // ===========================================
+        // GLOBAL FILTER FUNCTIONS (Available for onclick)
+        // ===========================================
+        
+        // Create property HTML for filtered results
+        function createPropertyHTML(property) {
+            const price = property.basePrice ? `₹${(property.basePrice / 100000).toFixed(1)}L` : 'Price on request';
+            const location = property.location ? `${property.location.district}, ${property.location.state}` : 'Location not specified';
+            const details = `${property.type ? property.type.charAt(0).toUpperCase() + property.type.slice(1) : 'Property'} | ${property.location ? property.location.district + ', ' + property.location.state : 'Location not specified'}`;
+            const statusClass = `status-${property.status}`;
+            
+            return `
+                <div class="col-lg-2 col-md-4 col-sm-6 mb-4">
+                    <div class="property-card" data-property-id="${property._id}">
+                        <img src="${property.media && property.media.length > 0 ? property.media[0] : 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop'}" 
+                             alt="${property.title}" class="property-image">
+                        <div class="property-content">
+                            <h3 class="property-title">${property.title}</h3>
+                            <p class="property-location">
+                                <i class="fas fa-map-marker-alt me-1"></i>
+                                ${location}
+                            </p>
+                            <p class="property-details">${details}</p>
+                            <div class="property-price">${price}</div>
+                            <span class="property-status ${statusClass}">${property.status}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        
+        // Show error message
+        function showError(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            const container = document.querySelector('.container');
+            if (container) {
+                container.insertBefore(alertDiv, container.firstChild);
+            }
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        // Filter functionality - Complete implementation
+        document.addEventListener("DOMContentLoaded", () => {
+            console.log("🚀 Filter script loaded");
+
+            const stateFilter = document.getElementById("stateFilter");
+            const typeFilter = document.getElementById("typeFilter");
+            const statusFilter = document.getElementById("statusFilter");
+            const minPrice = document.getElementById("minPrice");
+            const maxPrice = document.getElementById("maxPrice");
+
+            console.log("📋 Found elements:", {
+                stateFilter: stateFilter,
+                typeFilter: typeFilter,
+                statusFilter: statusFilter,
+                minPrice: minPrice,
+                maxPrice: maxPrice
+            });
+
+            function applyFilters() {
+                const state = stateFilter?.value || '';
+                const type = typeFilter?.value || '';
+                const status = statusFilter?.value || '';
+                const min = minPrice?.value || '';
+                const max = maxPrice?.value || '';
+
+                console.log("🔍 Applying filters:", { state, type, status, min, max });
+
+                // Build query string - only add non-empty values
+                const params = new URLSearchParams();
+                if (state && state !== 'all' && state.trim() !== '') {
+                    params.append("state", state);
+                }
+                if (type && type !== 'all' && type.trim() !== '') {
+                    params.append("type", type);
+                }
+                if (status && status !== 'all' && status.trim() !== '') {
+                    params.append("status", status);
+                }
+                if (min && min.trim() !== '') {
+                    params.append("minPrice", min);
+                }
+                if (max && max.trim() !== '') {
+                    params.append("maxPrice", max);
+                }
+
+                console.log("🔗 Redirecting to:", "/properties?" + params.toString());
+                
+                // Reload page with filters
+                window.location.href = "/properties?" + params.toString();
+            }
+
+            // Fire on change for dropdowns - with null safety
+            if (stateFilter) {
+                stateFilter.addEventListener("change", applyFilters);
+                console.log("✅ Event listener attached to: stateFilter");
+            } else {
+                console.log("❌ stateFilter not found - skipping event listener");
+            }
+
+            if (typeFilter) {
+                typeFilter.addEventListener("change", applyFilters);
+                console.log("✅ Event listener attached to: typeFilter");
+            } else {
+                console.log("❌ typeFilter not found - skipping event listener");
+            }
+
+            if (statusFilter) {
+                statusFilter.addEventListener("change", applyFilters);
+                console.log("✅ Event listener attached to: statusFilter");
+            } else {
+                console.log("❌ statusFilter not found - skipping event listener");
+            }
+
+            // Fire on input for price fields (with debounce) - with null safety
+            let debounceTimer;
+            
+            if (minPrice) {
+                minPrice.addEventListener("input", () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(applyFilters, 500);
+                });
+                console.log("✅ Event listener attached to: minPrice");
+            } else {
+                console.log("❌ minPrice not found - skipping event listener");
+            }
+
+            if (maxPrice) {
+                maxPrice.addEventListener("input", () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(applyFilters, 500);
+                });
+                console.log("✅ Event listener attached to: maxPrice");
+            } else {
+                console.log("❌ maxPrice not found - skipping event listener");
+            }
+        });
+    </script>
+</body>
+</html>

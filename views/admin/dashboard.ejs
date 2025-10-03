@@ -1,0 +1,124 @@
+<%- include('admin-layout', { 
+    title: 'Admin Dashboard - NexaBid',
+    page: 'dashboard',
+    body: `
+    <!-- Dashboard Section -->
+    <section class="page-section active" id="dashboard">
+        <div class="page-header">
+            <div class="page-title">
+                <i class="fas fa-home"></i>
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p class="page-description">Quick overview of critical alerts and system health</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Queue Alert -->
+        <div class="card" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(29, 78, 216, 0.05)); border-color: var(--primary);">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-check-circle" style="color: var(--primary);"></i>
+                    Verification Queue
+                </h3>
+                <p class="card-description">Vendor applications and property submissions awaiting review</p>
+            </div>
+            <div class="grid grid-cols-3" style="margin-bottom: 1.5rem;">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--primary);" id="totalPending">0</div>
+                    <div class="stat-label">Total Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="font-size: 2rem;" id="vendorApps">0</div>
+                    <div class="stat-label">Vendor Apps</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="font-size: 2rem;" id="properties">0</div>
+                    <div class="stat-label">Properties</div>
+                </div>
+            </div>
+            <a href="/admin/verification" class="btn btn-primary w-full" style="font-size: 1.1rem; padding: 1rem; text-decoration: none; display: block; text-align: center;">
+                <i class="fas fa-eye"></i>
+                Review Verifications (<span id="reviewCount">0</span>)
+            </a>
+        </div>
+
+        <div class="grid grid-cols-2" style="margin-top: 2rem;">
+            <!-- Critical Alerts -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i>
+                        Critical Alerts
+                    </h3>
+                    <p class="card-description">Licenses expiring soon and urgent tender deadlines</p>
+                </div>
+                <div id="criticalAlerts">
+                    <!-- Alerts will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Platform Health -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-line" style="color: var(--success);"></i>
+                        Platform Health
+                    </h3>
+                    <p class="card-description">Key performance indicators for the last 30 days</p>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <div class="flex justify-between mb-2">
+                        <span>Revenue (Last 30 Days)</span>
+                        <strong id="monthlyRevenue">₹0</strong>
+                    </div>
+                    <div class="flex items-center gap-2" style="color: var(--success);">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="revenueGrowth">+0% growth</span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <div class="flex justify-between mb-2">
+                        <span>Verification Success Rate</span>
+                        <strong id="successRate">0%</strong>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="successRateBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-users"></i>
+                        <span>Active Vendors</span>
+                    </div>
+                    <strong id="activeVendors">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-4" style="margin-top: 2rem;">
+            <div class="card stat-card">
+                <i class="fas fa-check-circle" style="color: var(--success); font-size: 2rem; margin-bottom: 1rem;"></i>
+                <div class="stat-number" style="color: var(--success);" id="verifiedVendors">0</div>
+                <div class="stat-label">Verified Vendors</div>
+            </div>
+            <div class="card stat-card">
+                <i class="fas fa-clock" style="color: var(--primary); font-size: 2rem; margin-bottom: 1rem;"></i>
+                <div class="stat-number" style="color: var(--primary);" id="activeTenders">0</div>
+                <div class="stat-label">Active Tenders</div>
+            </div>
+            <div class="card stat-card">
+                <i class="fas fa-building" style="color: #8b5cf6; font-size: 2rem; margin-bottom: 1rem;"></i>
+                <div class="stat-number" style="color: #8b5cf6;" id="listedProperties">0</div>
+                <div class="stat-label">Listed Properties</div>
+            </div>
+            <div class="card stat-card">
+                <i class="fas fa-dollar-sign" style="color: var(--warning); font-size: 2rem; margin-bottom: 1rem;"></i>
+                <div class="stat-number" style="color: var(--warning);" id="monthlyRevenueStat">₹0</div>
+                <div class="stat-label">Monthly Revenue</div>
+            </div>
+        </div>
+    </section>
+    `
+}) %>

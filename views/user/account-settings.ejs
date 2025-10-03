@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .card {
+            background-color: #2d2d2d !important;
+            border: 1px solid #404040 !important;
+        }
+        
+        .card-body {
+            background-color: #2d2d2d;
+        }
+        
+        .btn-outline-primary {
+            border-color: #007bff;
+            color: #007bff;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        
+        .modal-content {
+            background-color: #2d2d2d;
+            border: 1px solid #404040;
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid #404040;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #404040;
+        }
+        
+        .form-control {
+            background-color: #1a1a1a;
+            border: 1px solid #404040;
+            color: #ffffff;
+        }
+        
+        .form-control:focus {
+            background-color: #1a1a1a;
+            border-color: #007bff;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        .form-check-input:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        
+        .btn-close-white {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+    </style>
+</head>
+<body>
+<%- include('../loged-user/loged-header') %>
+
+<div class="container-fluid bg-dark min-vh-100">
+    <div class="container py-5">
+        <!-- Page Header -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h1 class="text-white display-4 fw-bold">Account Settings</h1>
+                <p class="text-muted">Manage your account preferences and security settings</p>
+            </div>
+        </div>
+
+        <!-- Settings Sections -->
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Security Section -->
+                <div class="card bg-dark border-secondary mb-4">
+                    <div class="card-body">
+                        <h3 class="text-white mb-4">Security</h3>
+                        
+                        <!-- Change Password -->
+                        <div class="d-flex justify-content-between align-items-center py-3 border-bottom border-secondary">
+                            <div>
+                                <h5 class="text-white mb-1">Change Password</h5>
+                                <p class="text-muted mb-0">Change the password associated with your account.</p>
+                            </div>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                Change
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Notifications Section -->
+                <div class="card bg-dark border-secondary mb-4">
+                    <div class="card-body">
+                        <h3 class="text-white mb-4">Notifications</h3>
+                        
+                        <!-- Email Notifications -->
+                        <div class="d-flex justify-content-between align-items-center py-3 border-bottom border-secondary">
+                            <div>
+                                <h5 class="text-white mb-1">Email Notifications</h5>
+                                <p class="text-muted mb-0">Manage your email notification preferences.</p>
+                            </div>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#emailNotificationsModal">
+                                Manage
+                            </button>
+                        </div>
+
+                        <!-- SMS Notifications -->
+                        <div class="d-flex justify-content-between align-items-center py-3">
+                            <div>
+                                <h5 class="text-white mb-1">SMS Notifications</h5>
+                                <p class="text-muted mb-0">Manage your SMS notification preferences.</p>
+                            </div>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#smsNotificationsModal">
+                                Manage
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Privacy Section -->
+                <div class="card bg-dark border-secondary mb-4">
+                    <div class="card-body">
+                        <h3 class="text-white mb-4">Privacy</h3>
+                        
+                        <!-- Privacy Settings -->
+                        <div class="d-flex justify-content-between align-items-center py-3">
+                            <div>
+                                <h5 class="text-white mb-1">Privacy Settings</h5>
+                                <p class="text-muted mb-0">Control who can see your profile information.</p>
+                            </div>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#privacySettingsModal">
+                                Manage
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="card bg-dark border-secondary">
+                    <div class="card-body">
+                        <h5 class="text-white mb-3">Quick Actions</h5>
+                        <div class="d-grid gap-2">
+                            <a href="/dashboard/account" class="btn btn-outline-light">
+                                <i class="fas fa-user me-2"></i>Profile Settings
+                            </a>
+                            <a href="/dashboard/my-listings" class="btn btn-outline-light">
+                                <i class="fas fa-list me-2"></i>My Listings
+                            </a>
+                            <a href="/dashboard/transactions" class="btn btn-outline-light">
+                                <i class="fas fa-history me-2"></i>Transaction History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white" id="changePasswordModalLabel">Change Password</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label text-white">Current Password</label>
+                        <input type="password" class="form-control bg-dark border-secondary text-white" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label text-white">New Password</label>
+                        <input type="password" class="form-control bg-dark border-secondary text-white" id="newPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label text-white">Confirm New Password</label>
+                        <input type="password" class="form-control bg-dark border-secondary text-white" id="confirmPassword" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="changePassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Email Notifications Modal -->
+<div class="modal fade" id="emailNotificationsModal" tabindex="-1" aria-labelledby="emailNotificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white" id="emailNotificationsModalLabel">Email Notifications</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="emailBids" checked>
+                    <label class="form-check-label text-white" for="emailBids">
+                        Bid Notifications
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="emailUpdates" checked>
+                    <label class="form-check-label text-white" for="emailUpdates">
+                        Property Updates
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="emailMarketing">
+                    <label class="form-check-label text-white" for="emailMarketing">
+                        Marketing Emails
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveEmailSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SMS Notifications Modal -->
+<div class="modal fade" id="smsNotificationsModal" tabindex="-1" aria-labelledby="smsNotificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white" id="smsNotificationsModalLabel">SMS Notifications</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="smsBids">
+                    <label class="form-check-label text-white" for="smsBids">
+                        Bid Notifications
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="smsUpdates">
+                    <label class="form-check-label text-white" for="smsUpdates">
+                        Property Updates
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveSMSSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Settings Modal -->
+<div class="modal fade" id="privacySettingsModal" tabindex="-1" aria-labelledby="privacySettingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white" id="privacySettingsModalLabel">Privacy Settings</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="profilePublic" checked>
+                    <label class="form-check-label text-white" for="profilePublic">
+                        Public Profile
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="showEmail">
+                    <label class="form-check-label text-white" for="showEmail">
+                        Show Email Address
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="showPhone">
+                    <label class="form-check-label text-white" for="showPhone">
+                        Show Phone Number
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="savePrivacySettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Change Password Function
+function changePassword() {
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    if (newPassword !== confirmPassword) {
+        alert('New passwords do not match!');
+        return;
+    }
+    
+    // Here you would typically make an API call to change the password
+    alert('Password changed successfully!');
+    bootstrap.Modal.getInstance(document.getElementById('changePasswordModal')).hide();
+}
+
+
+// Save Email Settings
+function saveEmailSettings() {
+    alert('Email notification settings saved!');
+    bootstrap.Modal.getInstance(document.getElementById('emailNotificationsModal')).hide();
+}
+
+// Save SMS Settings
+function saveSMSSettings() {
+    alert('SMS notification settings saved!');
+    bootstrap.Modal.getInstance(document.getElementById('smsNotificationsModal')).hide();
+}
+
+// Save Privacy Settings
+function savePrivacySettings() {
+    alert('Privacy settings saved!');
+    bootstrap.Modal.getInstance(document.getElementById('privacySettingsModal')).hide();
+}
+</script>
+
+<%- include('../loged-user/loged-footer') %>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

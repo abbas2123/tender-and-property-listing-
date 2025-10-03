@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, private">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Last-Modified" content="<%= new Date().toUTCString() %>">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Browse Tenders - NexaBid</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .tender-card {
+            background-color: #2d2d2d;
+            border: 1px solid #404040;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tender-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: #007bff;
+        }
+        
+        .tender-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tender-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        
+        .tender-department {
+            color: #007bff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .tender-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        
+        .status-open {
+            background-color: #28a745;
+            color: #ffffff;
+        }
+        
+        .status-closed {
+            background-color: #dc3545;
+            color: #ffffff;
+        }
+        
+        .tender-deadline {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .filter-section {
+            background-color: #2d2d2d;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .filter-dropdown {
+            background-color: #1a1a1a;
+            border: 1px solid #404040;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 500;
+        }
+        
+        .filter-dropdown:focus {
+            background-color: #1a1a1a;
+            border-color: #007bff;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        .save-btn {
+            background-color: #007bff;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .save-btn:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+        
+        .save-btn.saved {
+            background-color: #28a745;
+        }
+        
+        .save-btn.saved:hover {
+            background-color: #1e7e34;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 30px;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-bottom: 40px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .btn-outline-secondary {
+            border-color: #404040;
+            color: #ffffff;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #404040;
+            border-color: #404040;
+            color: #ffffff;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-input {
+            background-color: #2d2d2d;
+            border: 1px solid #404040;
+            color: #ffffff;
+            border-radius: 25px;
+            padding: 10px 20px 10px 45px;
+            width: 300px;
+        }
+        
+        .search-input:focus {
+            background-color: #2d2d2d;
+            border-color: #007bff;
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body class="bg-dark">
+    <!-- Include Logged User Header -->
+    <%- include('../loged-user/loged-header') %>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h1 class="hero-title">Browse Tenders</h1>
+                    <p class="hero-subtitle">Explore a wide range of verified tenders across Kerala.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="departmentFilter">
+                        <option value="">All Departments</option>
+                        <option value="public-works">Public Works Department</option>
+                        <option value="health">Health Services Department</option>
+                        <option value="education">Education Department</option>
+                        <option value="it">Information Technology Department</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="locationFilter">
+                        <option value="">All Locations</option>
+                        <option value="ernakulam">Ernakulam</option>
+                        <option value="kozhikode">Kozhikode</option>
+                        <option value="thiruvananthapuram">Thiruvananthapuram</option>
+                        <option value="kochi">Kochi</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="open">Open</option>
+                        <option value="closed">Closed</option>
+                        <option value="under-review">Under Review</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <select class="form-select filter-dropdown" id="deadlineFilter">
+                        <option value="">All Deadlines</option>
+                        <option value="this-week">This Week</option>
+                        <option value="this-month">This Month</option>
+                        <option value="next-month">Next Month</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Tenders Section -->
+        <div class="row">
+            <div class="col-12">
+                <h2 class="section-title">Active Tenders</h2>
+            </div>
+        </div>
+
+        <!-- Tenders Grid -->
+        <div class="row tenders-grid" id="tendersGrid">
+            <% if (tenders && tenders.length > 0) { %>
+                <% tenders.forEach(function(tender, index) { %>
+                    <% // Frontend safety check: only show active tenders %>
+                    <% if (new Date(tender.bidEndAt) >= new Date()) { %>
+                    <div class="col-lg-6 mb-4">
+                        <div class="tender-card" data-tender-id="<%= tender._id %>">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h3 class="tender-title"><%= tender.title %></h3>
+                                    <p class="tender-department"><%= tender.dept %></p>
+                                    <span class="tender-status status-<%= tender.status %>"><%= tender.status %></span>
+                                    <p class="tender-deadline">Deadline: <%= new Date(tender.bidEndAt).toLocaleDateString('en-GB') %></p>
+                                    <div class="mt-3">
+                                        <button class="save-btn" onclick="toggleSaveTender(event, '<%= tender._id %>')">
+                                            <i class="fas fa-bookmark me-1"></i>
+                                            <span class="save-text">Save</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop" alt="<%= tender.title %>" class="tender-image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <% } // End frontend safety check %>
+                <% }); %>
+            <% } else { %>
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Tenders Available</h4>
+                        <p class="text-muted">Check back later for new tender opportunities!</p>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+
+        <!-- Load More Button -->
+        <% if (tenders && tenders.length > 0 && pagination && pagination.hasNext) { %>
+            <div class="row">
+                <div class="col-12 text-center mt-5" id="tenders-load-more-container">
+                    <button id="tenders-load-more-btn" class="btn btn-primary btn-lg px-5" data-page="<%= pagination.nextPage %>">
+                        <span class="btn-text">Load More Tenders</span>
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="row">
+                <div class="col-12 text-center mt-5">
+                    <p class="text-muted">No more tenders to load</p>
+                </div>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Include Logged User Footer -->
+    <%- include('../loged-user/loged-footer') %>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Load More Functionality -->
+    <script src="/js/load-more.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Toggle save tender functionality
+        function toggleSaveTender(event, tenderId) {
+            const button = event.target.closest('.save-btn');
+            const saveText = button.querySelector('.save-text');
+            const icon = button.querySelector('i');
+            
+            // Toggle button state
+            if (button.classList.contains('saved')) {
+                // Remove from saved
+                button.classList.remove('saved');
+                saveText.textContent = 'Save';
+                icon.className = 'fas fa-bookmark me-1';
+                
+                // Call API to unsave
+                fetch(`/dashboard/saved-listings/tender/${tenderId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Tender removed from saved listings', 'success');
+                    } else {
+                        // Revert button state on error
+                        button.classList.add('saved');
+                        saveText.textContent = 'Saved';
+                        icon.className = 'fas fa-check me-1';
+                        showNotification(data.message || 'Failed to update saved status', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // Revert button state on error
+                    button.classList.add('saved');
+                    saveText.textContent = 'Saved';
+                    icon.className = 'fas fa-check me-1';
+                    showNotification('An error occurred while updating saved status', 'error');
+                });
+            } else {
+                // Add to saved
+                button.classList.add('saved');
+                saveText.textContent = 'Saved';
+                icon.className = 'fas fa-check me-1';
+                
+                // Call API to save
+                fetch(`/dashboard/saved-listings/tender/${tenderId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Tender added to saved listings', 'success');
+                    } else {
+                        // Revert button state on error
+                        button.classList.remove('saved');
+                        saveText.textContent = 'Save';
+                        icon.className = 'fas fa-bookmark me-1';
+                        showNotification(data.message || 'Failed to update saved status', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // Revert button state on error
+                    button.classList.remove('saved');
+                    saveText.textContent = 'Save';
+                    icon.className = 'fas fa-bookmark me-1';
+                    showNotification('An error occurred while updating saved status', 'error');
+                });
+            }
+        }
+        
+        // Filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterDropdowns = document.querySelectorAll('.filter-dropdown');
+            
+            filterDropdowns.forEach(dropdown => {
+                dropdown.addEventListener('change', function() {
+                    // Add filter logic here
+                    console.log('Filter changed:', this.id, this.value);
+                    filterTenders();
+                });
+            });
+            
+            // Search functionality
+            const searchInput = document.querySelector('.search-input');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    // Add search logic here
+                    console.log('Searching for:', this.value);
+                    filterTenders();
+                });
+            }
+            
+            // Tender card click functionality
+            const tenderCards = document.querySelectorAll('.tender-card');
+            tenderCards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on save button
+                    if (!e.target.closest('.save-btn')) {
+                        const tenderId = this.dataset.tenderId;
+                        // Navigate to tender details
+                        window.location.href = `/tender-details/${tenderId}`;
+                    }
+                });
+            });
+        });
+        
+        // Filter tenders function
+        function filterTenders() {
+            const department = document.getElementById('departmentFilter').value;
+            const location = document.getElementById('locationFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const deadline = document.getElementById('deadlineFilter').value;
+            const search = document.querySelector('.search-input')?.value || '';
+            
+            // Build filter object
+            const filters = {
+                department,
+                location,
+                status,
+                deadline,
+                search
+            };
+            
+            // Make AJAX request to filter tenders
+            fetch('/dashboard/api/tenders/filter', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(filters)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Replace tenders grid with filtered results
+                    const tendersGrid = document.getElementById('tendersGrid');
+                    if (data.tenders.length > 0) {
+                        tendersGrid.innerHTML = data.tenders.map(tender => createTenderHTML(tender)).join('');
+                    } else {
+                        tendersGrid.innerHTML = `
+                            <div class="col-12">
+                                <div class="text-center py-5">
+                                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No Tenders Found</h4>
+                                    <p class="text-muted">Try adjusting your filters to see more results.</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    showError('Failed to filter tenders. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Filter error:', error);
+                showError('Failed to filter tenders. Please try again.');
+            });
+        }
+        
+        // Create tender HTML for filtered results
+        function createTenderHTML(tender) {
+            const deadline = new Date(tender.bidEndAt).toLocaleDateString('en-GB');
+            const statusClass = tender.status === 'published' ? 'status-open' : 'status-closed';
+            
+            return `
+                <div class="col-lg-6 mb-4">
+                    <div class="tender-card" data-tender-id="${tender._id}">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h3 class="tender-title">${tender.title}</h3>
+                                <p class="tender-department">${tender.dept}</p>
+                                <span class="tender-status ${statusClass}">${tender.status}</span>
+                                <p class="tender-deadline">Deadline: ${new Date(tender.bidEndAt).toLocaleDateString('en-GB')}</p>
+                                <div class="mt-3">
+                                    <button class="save-btn" onclick="toggleSaveTender(event, '${tender._id}')">
+                                        <i class="fas fa-bookmark me-1"></i>
+                                        <span class="save-text">Save</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop" alt="${tender.title}" class="tender-image">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Show error message
+        function showError(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            const container = document.querySelector('.container');
+            if (container) {
+                container.insertBefore(alertDiv, container.firstChild);
+            }
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        // Notification function
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
